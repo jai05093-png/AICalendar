@@ -1,0 +1,33 @@
+package min.boot.aicalendar.sleep;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface SleepLogRepository extends JpaRepository<SleepLog, Long> {
+    @Query("""
+            select new min.boot.aicalendar.sleep.SleepLogRecordDTO(s.sleep_log_id, s.slept_at, s.woke_at)
+            from SleepLog s where s.user_id = :user_id
+                and s.woke_at >= :start and s.woke_at < :end
+            order by s.woke_at desc, s.sleep_log_id desc
+            """)
+    List<SleepLogRecordDTO> findRecent(@Param("user_id") Long user_id,
+            @Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);
+
+    // 소유자 조건을 변경문에도 넣어 다른 회원의 기록을 수정하거나 삭제할 수 없게 한다.
+    @Modifying
+    @Query("""
+            update SleepLog s set s.slept_at = :slept_at, s.woke_at = :woke_at
+            where s.sleep_log_id = :id and s.user_id = :user_id
+            """)
+    int updateOwned(@Param("id") Long id, @Param("user_id") Long user_id,
+            @Param("slept_at") OffsetDateTime slept_at, @Param("woke_at") OffsetDateTime woke_at);
+
+    @Modifying
+    @Query("delete from SleepLog s where s.sleep_log_id = :id and s.user_id = :user_id")
+    int deleteOwned(@Param("id") Long id, @Param("user_id") Long user_id);
+}

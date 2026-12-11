@@ -1,0 +1,27 @@
+/* 공통 클로버 테마 위에 React 시간표의 스크롤과 일정 블록 배치를 보완한다. */
+.react-calendar-scroll {
+    margin-top: 8px;
+    max-height: min(72vh, 900px);
+}
+.react-calendar-scroll .week-head {
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.react-week-event {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    border-inline-start: 2px solid var(--clover-leaf);
+    border-radius: 5px;
+    min-height: 16px;
+    cursor: default;
+}
+.react-week-event span {
+    font-size: .72rem;
+    font-weight: 500;
+}
+.react-week-event strong {
+    overflow-wrap: anywhere;
+}

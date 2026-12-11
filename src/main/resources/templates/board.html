@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>모임 · AI 캘린더</title>
+    <link rel="stylesheet" href="/planner.css">
+    <script type="module" src="/board.js"></script>
+</head>
+<body class="paper-sheet paper-meetings">
+<header class="planner-header">
+    <strong class="brand"><span class="brand-clover" aria-hidden="true"></span>AI 캘린더</strong>
+    <nav aria-label="모임 메뉴">
+        <a class="menu-link" href="/calendar">달력</a>
+        <a class="menu-link" href="/board" aria-current="page">모임</a>
+        <a class="menu-link" href="/calendar?friends">친구</a>
+    </nav>
+    <div class="header-actions"><button id="new-post" type="button" class="primary">모임 만들기</button></div>
+</header>
+<main class="planner board-page">
+    <!-- 서버에서 현재 회원이 열람 가능한 글만 받아 표에 표시한다. -->
+    <div class="board-heading">
+        <h1>모임</h1>
+        <select id="meeting-visibility" aria-label="공개 범위로 모임 보기">
+            <option value="">공개 범위 전체</option>
+            <option value="PUBLIC">전체 공개</option>
+            <option value="FRIENDS">친구 공개</option>
+        </select>
+    </div>
+    <p id="board-status" role="status"></p>
+    <ul id="posts" class="board-list" aria-label="모임 목록"></ul>
+    <nav class="board-pages" aria-label="모임 페이지">
+        <button type="button" id="board-prev" disabled>이전</button>
+        <span id="board-page"></span>
+        <button type="button" id="board-next" disabled>다음</button>
+    </nav>
+</main>
+<dialog id="post-dialog" aria-labelledby="post-heading">
+    <!-- 상세·글쓰기·수정이 대화상자를 공유하며, 댓글은 상세 화면에 표시한다. -->
+    <h2 id="post-heading">모임</h2>
+    <section id="post-detail" hidden>
+        <p id="post-meta"></p>
+        <p id="meeting-details"></p>
+        <p id="post-body"></p>
+        <div class="editor-actions">
+            <button type="button" id="edit-post" hidden>수정</button>
+            <button type="button" id="delete-post" class="danger" hidden>삭제</button>
+        </div>
+        <section class="meeting-attendance" aria-labelledby="attendance-heading">
+            <h3 id="attendance-heading">참석 여부</h3>
+            <p id="attendance-summary"></p>
+            <div class="attendance-actions">
+                <button type="button" data-attendance="ATTENDING" aria-pressed="false">참석</button>
+                <button type="button" data-attendance="DECLINED" aria-pressed="false">불참</button>
+            </div>
+            <p id="attendance-status" role="status"></p>
+        </section>
+        <section class="comments" aria-labelledby="comments-heading">
+            <h3 id="comments-heading">댓글</h3>
+            <ul id="comments-list"></ul>
+            <form id="comment-form">
+                <label id="comment-label" for="comment-body">댓글 쓰기</label>
+                <textarea id="comment-body" name="body" rows="3" required></textarea>
+                <div class="editor-actions">
+                    <button id="cancel-comment" type="button" hidden>수정 취소</button>
+                    <button id="save-comment" type="submit" class="primary">댓글 등록</button>
+                </div>
+            </form>
+            <p id="comment-status" role="status"></p>
+        </section>
+    </section>
+    <form id="post-form" hidden>
+        <label>제목 <input name="title" maxlength="200" required></label>
+        <label>시작 (KST) <input type="datetime-local" name="meeting_start" required></label>
+        <label>종료 (KST) <input type="datetime-local" name="meeting_end" required></label>
+        <label>장소 <input name="meeting_place" maxlength="200" required></label>
+        <label>공개 범위
+            <select name="visibility">
+                <option value="PUBLIC">전체 공개</option>
+                <option value="FRIENDS">친구 공개</option>
+            </select>
+        </label>
+        <label>본문 <textarea name="body" rows="9" required></textarea></label>
+        <div class="editor-actions"><button type="submit" class="primary">저장</button></div>
+    </form>
+    <p id="post-status" role="status"></p>
+    <div class="editor-actions"><button type="button" id="close-post">닫기</button></div>
+</dialog>
+</body>
+</html>

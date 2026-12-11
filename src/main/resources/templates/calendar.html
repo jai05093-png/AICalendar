@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>내 캘린더 · AI 캘린더</title>
+    <link rel="stylesheet" href="/planner.css">
+    <script src="/planner.js" defer></script>
+    <script type="module" src="/friends.js"></script>
+    <script type="module" src="/calendar-widgets.js"></script>
+</head>
+<body class="paper-sheet">
+<header class="planner-header">
+    <strong class="brand"><span class="brand-clover" aria-hidden="true"></span>AI 캘린더</strong>
+    <nav aria-label="캘린더 메뉴">
+        <a class="menu-link" href="/calendar" aria-current="page">달력</a>
+        <a class="menu-link" href="/board">모임</a>
+        <button id="open-friends" class="menu-link" type="button">친구</button>
+    </nav>
+    <div class="header-actions">
+        <div id="sleep-log-form" class="sleep-log-form"></div>
+        <div id="sleep-chat"></div>
+        <div id="reminder-inbox" class="reminder-inbox"></div>
+        <button id="create" type="button" class="primary">새 일정</button>
+    </div>
+</header>
+<main class="planner">
+    <!-- 기존 달력 본문은 planner.js가 그린다. 친구 창은 friends.js에서 제어한다. -->
+    <div class="toolbar">
+        <div class="period-navigation" role="group" aria-label="날짜 이동">
+            <span class="paper-calendar-icon" aria-hidden="true"></span>
+            <button id="previous" type="button" aria-label="이전 기간">‹</button>
+            <h1 id="period"></h1>
+            <button id="next" type="button" aria-label="다음 기간">›</button>
+        </div>
+        <div class="period-options">
+            <button id="today" type="button">오늘</button>
+            <div class="view-switch" role="group" aria-label="달력 보기">
+                <button type="button" data-calendar-view="week" aria-label="주간" aria-pressed="true">주</button>
+                <button type="button" data-calendar-view="month" aria-label="월간" aria-pressed="false">월</button>
+            </div>
+        </div>
+    </div>
+    <section id="sleep-summary" class="sleep-summary" aria-label="최근 7일 수면"></section>
+    <p id="calendar-status" role="status"></p>
+    <div class="calendar-scroll" id="calendar-scroll"><div id="calendar" aria-label="내 일정 달력"></div></div>
+    <div class="paper-utilities"><button id="manage-events" type="button">일정 관리</button><button id="logout" type="button">로그아웃</button></div>
+</main>
+<dialog id="editor" aria-labelledby="editor-heading">
+    <!-- 새 일정·상세·수정에서 같은 대화상자를 쓰고 필요한 부분만 표시한다. -->
+    <h2 id="editor-heading">일정</h2>
+    <section id="event-detail" hidden>
+        <dl>
+            <dt>제목</dt><dd id="detail-title"></dd>
+            <dt>시작 (KST)</dt><dd id="detail-start"></dd>
+            <dt>종료 (KST)</dt><dd id="detail-end"></dd>
+            <dt>공개 범위</dt><dd id="detail-visibility"></dd>
+            <dt>분류</dt><dd id="detail-category"></dd>
+            <dt>설명</dt><dd id="detail-description"></dd>
+        </dl>
+        <div class="reminder-reservation">
+            <label>시작 몇 분 전 <input id="reminder-minutes" type="number" min="0" max="999999999" step="1" value="10" required></label>
+            <button id="reserve-reminder" type="button">알림 예약</button>
+        </div>
+        <p id="reserve-reminder-status" role="status"></p>
+        <div class="editor-actions">
+            <button id="close-detail" type="button">닫기</button>
+            <button id="edit-event" type="button" class="primary">수정</button>
+        </div>
+    </section>
+    <form id="event-form">
+        <label>제목 <input name="title" maxlength="200" required></label>
+        <div class="editor-row">
+            <div class="date-time">
+                <span>시작 (KST)</span>
+                <button type="button" id="start-date" aria-controls="date-picker" aria-expanded="false"></button>
+                <input name="start_time" type="text" placeholder="09:30" maxlength="5"
+                       pattern="([01][0-9]|2[0-3]):[0-5][0-9]" aria-label="시작 시각"
+                       aria-describedby="time-hint" required>
+            </div>
+            <div class="date-time">
+                <span>종료 (KST)</span>
+                <button type="button" id="end-date" aria-controls="date-picker" aria-expanded="false"></button>
+                <input name="end_time" type="text" placeholder="18:20" maxlength="5"
+                       pattern="([01][0-9]|2[0-3]):[0-5][0-9]" aria-label="종료 시각"
+                       aria-describedby="time-hint" required>
+            </div>
+        </div>
+        <p id="time-hint">24시간제로 직접 입력하세요. 예: 09:30, 18:20</p>
+        <section id="date-picker" aria-labelledby="picker-heading" hidden>
+            <div class="picker-header">
+                <button type="button" id="picker-prev" aria-label="이전 달">‹</button>
+                <strong id="picker-heading" aria-live="polite"></strong>
+                <button type="button" id="picker-next" aria-label="다음 달">›</button>
+            </div>
+            <div id="picker-grid" class="picker-grid"></div>
+        </section>
+        <div class="editor-row">
+            <label>분류 <input name="category" maxlength="50"></label>
+            <label>공개 범위 <select name="visibility"><option value="PRIVATE">비공개</option><option value="FRIENDS">친구 공개</option></select></label>
+        </div>
+        <label>설명 <textarea name="description" maxlength="1000" rows="3"></textarea></label>
+        <fieldset id="repeat-options">
+            <legend>반복</legend>
+            <label>반복 주기
+                <select name="repeat_pattern">
+                    <option value="NONE">반복 없음</option>
+                    <option value="WEEKDAYS">매주 월~금</option>
+                    <option value="DAILY">매일</option>
+                    <option value="CUSTOM">요일 직접 선택</option>
+                </select>
+            </label>
+            <div id="repeat-details" hidden>
+                <fieldset id="repeat-days" hidden disabled>
+                    <legend>반복할 요일</legend>
+                    <div class="weekday-options">
+                        <label><input type="checkbox" name="repeat_days" value="MONDAY" aria-label="월요일"><span>월</span></label>
+                        <label><input type="checkbox" name="repeat_days" value="TUESDAY" aria-label="화요일"><span>화</span></label>
+                        <label><input type="checkbox" name="repeat_days" value="WEDNESDAY" aria-label="수요일"><span>수</span></label>
+                        <label><input type="checkbox" name="repeat_days" value="THURSDAY" aria-label="목요일"><span>목</span></label>
+                        <label><input type="checkbox" name="repeat_days" value="FRIDAY" aria-label="금요일"><span>금</span></label>
+                        <label><input type="checkbox" name="repeat_days" value="SATURDAY" aria-label="토요일"><span>토</span></label>
+                        <label><input type="checkbox" name="repeat_days" value="SUNDAY" aria-label="일요일"><span>일</span></label>
+                    </div>
+                </fieldset>
+                <label>반복 종료일 <input name="repeat_until" type="date" disabled></label>
+                <label class="checkbox"><input name="exclude_holidays" type="checkbox" checked> 공휴일 제외</label>
+            </div>
+        </fieldset>
+        <p id="editor-status" role="status"></p>
+        <div class="editor-actions">
+            <button id="cancel" type="button">닫기</button>
+            <button id="remove" type="button" class="danger" hidden>삭제</button>
+            <button id="save" type="submit" class="primary">저장</button>
+        </div>
+    </form>
+</dialog>
+<dialog id="event-manager" aria-labelledby="manager-heading">
+    <h2 id="manager-heading">일정 관리</h2>
+    <form id="manager-filter">
+        <div class="editor-row">
+            <label>시작일 <input name="from" type="date" required></label>
+            <label>종료일 <input name="through" type="date" required></label>
+        </div>
+        <label>제목 검색 <input name="keyword" type="search" placeholder="예: 출근"></label>
+        <button type="submit">기간 조회</button>
+    </form>
+    <div class="manager-list-heading">
+        <label class="checkbox"><input id="manager-select-all" type="checkbox" disabled> 검색 결과 전체 선택</label>
+        <span id="manager-count" aria-live="polite"></span>
+    </div>
+    <ul id="manager-list" aria-label="일정 검색 결과"></ul>
+    <p id="manager-status" role="status"></p>
+    <div class="editor-actions">
+        <button id="manager-close" type="button">닫기</button>
+        <button id="manager-delete" class="danger" type="button" disabled>선택 삭제</button>
+    </div>
+</dialog>
+<dialog id="friends-dialog" aria-labelledby="friends-heading">
+    <header class="friends-header">
+        <h2 id="friends-heading">친구</h2>
+        <button id="close-friends" type="button">닫기</button>
+    </header>
+    <section aria-labelledby="friend-search-heading">
+        <h3 id="friend-search-heading">친구 추가</h3>
+        <form id="friend-search">
+            <label>표시 이름 <input name="name" type="search" maxlength="100" placeholder="친구 이름 입력" required></label>
+            <button type="submit" class="primary">검색</button>
+        </form>
+        <ul id="friend-search-results" class="friend-list" aria-label="친구 검색 결과"></ul>
+    </section>
+    <p id="friends-status" role="status"></p>
+    <section aria-labelledby="accepted-friends-heading">
+        <h3 id="accepted-friends-heading">친구 목록</h3>
+        <ul id="accepted-friends" class="friend-list"></ul>
+    </section>
+    <section aria-labelledby="received-friends-heading">
+        <h3 id="received-friends-heading">받은 요청</h3>
+        <ul id="received-friends" class="friend-list"></ul>
+    </section>
+    <section aria-labelledby="sent-friends-heading">
+        <h3 id="sent-friends-heading">보낸 요청</h3>
+        <ul id="sent-friends" class="friend-list"></ul>
+    </section>
+</dialog>
+</body>
+</html>

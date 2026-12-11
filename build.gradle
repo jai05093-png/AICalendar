@@ -1,0 +1,54 @@
+// Spring Boot와 Gradle이 Java 웹 애플리케이션을 빌드하고 WAR를 만들 수 있게 설정한다.
+plugins {
+    id 'java'
+    id 'war'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'min.boot'
+version = '0.0.1-SNAPSHOT'
+description = 'AICalendar'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Data JPA와 ojdbc11은 엔티티를 Oracle에 저장하고, crypto는 BCrypt 비밀번호 해시에 사용한다.
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.security:spring-security-crypto'
+    runtimeOnly 'com.oracle.database.jdbc:ojdbc11'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    compileOnly 'org.projectlombok:lombok'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    annotationProcessor 'org.projectlombok:lombok'
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat-runtime'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('processResources') {
+    // 기존 /calendar/react 경로용으로만 Vite 빌드 결과를 Spring Boot에 포함한다.
+    // 5173의 개발 서버는 frontend 소스와 Vite 프록시로 실행된다.
+    from('frontend/dist') {
+        include 'index.html'
+        into 'templates/react-calendar'
+    }
+    from('frontend/dist') {
+        exclude 'index.html'
+        into 'static/react-calendar'
+    }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>회원가입 · AI 캘린더</title>
+    <link rel="stylesheet" href="/planner.css">
+    <script type="module" src="/account.js"></script>
+</head>
+<body class="account">
+<main class="account-shell">
+<header class="account-brand"><p class="brand"><span class="brand-clover" aria-hidden="true"></span>AI 캘린더</p></header>
+<div class="account-art" aria-hidden="true"><div class="paper-calendar"></div><span class="brand-clover"></span></div>
+<section class="account-panel">
+    <!-- 로그인과 같은 스크립트를 쓰며, data-mode 값으로 가입 API를 선택한다. -->
+    <h1>회원가입</h1>
+    <form id="account-form" data-mode="signup">
+        <label>표시 이름 <input name="display_name" autocomplete="nickname" maxlength="100" required></label>
+        <label>이메일 <input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+        <label>비밀번호 <input type="password" name="password" autocomplete="new-password" required></label>
+        <button class="primary">회원가입</button>
+    </form>
+    <p id="account-status" role="status"></p>
+    <a href="/">로그인으로 돌아가기</a>
+</section>
+</main>
+</body>
+</html>

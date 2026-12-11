@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>로그인 · AI 캘린더</title>
+    <link rel="stylesheet" href="/planner.css">
+    <script type="module" src="/account.js"></script>
+</head>
+<body class="account">
+<main class="account-shell">
+<header class="account-brand"><p class="brand"><span class="brand-clover" aria-hidden="true"></span>AI 캘린더</p></header>
+<div class="account-art" aria-hidden="true"><div class="paper-calendar"></div><span class="brand-clover"></span></div>
+<section class="account-panel">
+    <!-- 기존 화면의 로그인 요청은 account.js가 받아 세션 API로 보낸다. -->
+    <h1>로그인</h1>
+    <form id="account-form" data-mode="login">
+        <label>이메일 <input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+        <label>비밀번호 <input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="primary">로그인</button>
+    </form>
+    <p id="account-status" role="status"></p>
+    <a href="/signup">회원가입</a>
+</section>
+</main>
+</body>
+</html>
