@@ -3,13 +3,19 @@ package min.boot.aicalendar.user;
 
 import java.util.Optional;
 import java.util.List;
+import jakarta.persistence.LockModeType;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from AppUser u where u.user_id = :user_id")
+    Optional<AppUser> lockForSleepLogWrite(@Param("user_id") Long user_id);
 
     // 이메일만 비교해 user_id를 메서드 기반 쿼리의 속성 경로로 해석하는 문제를 피한다.
     @Query("select case when count(u) > 0 then true else false end from AppUser u where u.email = :email")

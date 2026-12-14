@@ -10,6 +10,17 @@ import org.springframework.data.repository.query.Param;
 
 public interface SleepLogRepository extends JpaRepository<SleepLog, Long> {
     @Query("""
+            select count(s) from SleepLog s where s.user_id = :user_id
+                and (:excluded_id is null or s.sleep_log_id <> :excluded_id)
+                and s.slept_at < :woke_at and s.woke_at > :slept_at
+            """)
+    long countOverlapping(@Param("user_id") Long user_id, @Param("excluded_id") Long excluded_id,
+            @Param("slept_at") OffsetDateTime slept_at, @Param("woke_at") OffsetDateTime woke_at);
+
+    @Query("select count(s) from SleepLog s where s.sleep_log_id = :id and s.user_id = :user_id")
+    long countOwned(@Param("id") Long id, @Param("user_id") Long user_id);
+
+    @Query("""
             select new min.boot.aicalendar.sleep.SleepLogRecordDTO(s.sleep_log_id, s.slept_at, s.woke_at)
             from SleepLog s where s.user_id = :user_id
                 and s.woke_at >= :start and s.woke_at < :end

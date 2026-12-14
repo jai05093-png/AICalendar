@@ -137,6 +137,7 @@
 </dialog>
 <dialog id="event-manager" aria-labelledby="manager-heading">
     <h2 id="manager-heading">일정 관리</h2>
+    <!-- EVENT_RETENTION_NOTICE -->
     <form id="manager-filter">
         <div class="editor-row">
             <label>시작일 <input name="from" type="date" required></label>
@@ -182,6 +183,17 @@
         <h3 id="sent-friends-heading">보낸 요청</h3>
         <ul id="sent-friends" class="friend-list"></ul>
     </section>
+</dialog>
+<dialog id="friend-schedule" aria-labelledby="friend-schedule-title">
+    <h2 id="friend-schedule-title">친구 공개 일정</h2>
+    <nav class="editor-actions" aria-label="공개 일정 주 이동">
+        <button type="button" id="friend-schedule-prev">이전 주</button>
+        <button type="button" id="friend-schedule-next">다음 주</button>
+    </nav>
+    <p id="friend-schedule-week"></p>
+    <p id="friend-schedule-status" role="status"></p>
+    <ul id="friend-schedule-events" class="friend-list"></ul>
+    <button type="button" id="friend-schedule-close">닫기</button>
 </dialog>
 </body>
 </html>

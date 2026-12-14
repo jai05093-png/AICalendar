@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,7 +35,7 @@ public class SleepLogController {
             + "\\s*부터\\s*(?:([0-9]+)\\s*년\\s*)?(?:([0-9]+)\\s*월\\s*)?([0-9]+)\\s*일\\s*까지");
     private static final Pattern RELATIVE_PERIOD = Pattern.compile("오늘|내일|이번\\s*주|다음\\s*주|이번\\s*달|다음\\s*달");
     private static final Pattern WHEN_QUESTION = Pattern.compile("^\\s*(?:은|는|이)?\\s*언제");
-    private static final Pattern THREE_EVENTS = Pattern.compile("^\\s*3\\s*(?:개|건)");
+    private static final Pattern EVENT_COUNT = Pattern.compile("^\\s*(?:은|는|이|을)?\\s*([+-]?[0-9]+)\\s*(?:개|건)");
     private final SleepLogService sleepLogService;
     private final SleepSummaryClient sleepSummaryClient;
     private final CalendarEventService calendarEventService;
@@ -63,7 +64,12 @@ public class SleepLogController {
         int scheduleWord = question.lastIndexOf("일정");
         SleepChatResponseDTO answer = readScheduleQuestion(user_id, question, scheduleWord);
         if (answer == null) {
-            answer = sleepSummaryClient.chat(question, sleepLogService.readRecentPeriods(user_id));
+            String compact = question.replaceAll("\\s+", "");
+            boolean compareWeeks = compact.contains("이번주") && compact.contains("지난주")
+                    && compact.contains("수면") && (compact.contains("평균") || compact.contains("비교"));
+            answer = compareWeeks
+                    ? sleepSummaryClient.compareWeeks(sleepLogService.readWeeklyComparison(user_id))
+                    : sleepSummaryClient.chat(question, sleepLogService.readRecentPeriods(user_id));
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(answer);
     }
@@ -93,7 +99,17 @@ public class SleepLogController {
         Matcher relative = RELATIVE_PERIOD.matcher(subject);
         boolean hasRelativePeriod = relative.find();
         if (!hasRelativePeriod && subject.strip().equals("다음")) {
-            int limit = THREE_EVENTS.matcher(suffix).find() ? 3 : 1;
+            Matcher requestedCount = EVENT_COUNT.matcher(suffix);
+            int limit = 1;
+            if (requestedCount.find()) {
+                String count = requestedCount.group(1);
+                if (!count.equals("1") && !count.equals("3")) {
+                    return new SleepChatResponseDTO(
+                            "다음 일정은 한 건 또는 최대 3건까지 조회할 수 있어요. ‘다음 일정 3개 알려줘’라고 입력해 보세요.",
+                            "unsupported_count");
+                }
+                limit = count.equals("3") ? 3 : 1;
+            }
             return sleepSummaryClient.upcomingSchedule(calendarEventService.readUpcomingSchedule(user_id, null, limit));
         }
         if (WHEN_QUESTION.matcher(suffix).find() && (!hasRelativePeriod || relative.start() != 0)) {
@@ -173,9 +189,11 @@ public class SleepLogController {
     }
 
     @GetMapping("/api/calendar/sleep-logs")
-    public ResponseEntity<List<SleepLogRecordDTO>> recentLogs(HttpServletRequest request) {
+    public ResponseEntity<List<SleepLogRecordDTO>> recentLogs(
+            @RequestParam(name = "range", defaultValue = "RECENT") SleepLogService.LogRange range,
+            HttpServletRequest request) {
         Long user_id = CalendarSession.requireUserId(request);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(sleepLogService.readRecentLogs(user_id));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(sleepLogService.readLogs(user_id, range));
     }
 
     @PutMapping("/api/calendar/sleep-logs/{sleep_log_id}")

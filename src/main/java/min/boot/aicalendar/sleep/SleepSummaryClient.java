@@ -46,6 +46,10 @@ public class SleepSummaryClient {
                 new SleepChatInput(question, periods), SleepChatResponseDTO.class);
     }
 
+    public SleepChatResponseDTO compareWeeks(SleepLogService.WeeklySleepInput input) {
+        return request(chatClient, "/internal/sleep-week-comparison", input, SleepChatResponseDTO.class);
+    }
+
     public SleepChatResponseDTO upcomingSchedule(UpcomingSchedule schedule) {
         return request(client, "/internal/upcoming-schedule", schedule, SleepChatResponseDTO.class);
     }

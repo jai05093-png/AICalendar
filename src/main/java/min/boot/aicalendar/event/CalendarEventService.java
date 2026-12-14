@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 import min.boot.aicalendar.event.CalendarEventRepeatRequestDTO.RepeatPattern;
+import min.boot.aicalendar.friendship.FriendshipRepository;
 import min.boot.aicalendar.user.AppUserService;
 import min.boot.aicalendar.reminder.EventReminderRepository;
 import org.springframework.data.domain.PageRequest;
@@ -32,13 +33,16 @@ public class CalendarEventService {
     private final AppUserService appUserService;
     private final KoreanHolidays koreanHolidays;
     private final EventReminderRepository reminderRepository;
+    private final FriendshipRepository friendshipRepository;
 
     public CalendarEventService(CalendarEventRepository calendarEventRepository, AppUserService appUserService,
-            KoreanHolidays koreanHolidays, EventReminderRepository reminderRepository) {
+            KoreanHolidays koreanHolidays, EventReminderRepository reminderRepository,
+            FriendshipRepository friendshipRepository) {
         this.calendarEventRepository = calendarEventRepository;
         this.appUserService = appUserService;
         this.koreanHolidays = koreanHolidays;
         this.reminderRepository = reminderRepository;
+        this.friendshipRepository = friendshipRepository;
     }
 
     @Transactional
@@ -117,6 +121,22 @@ public class CalendarEventService {
         checkVisibility(visibility);
         return new CalendarEvent(owner_id, title, description, category,
                 request.starts_at(), request.ends_at(), visibility);
+    }
+
+    @Transactional(readOnly = true)
+    public FriendScheduleWeek readFriendWeek(Long viewer, Long owner, LocalDate date) {
+        if (friendshipRepository.countAcceptedBetween(viewer, owner) == 0) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "수락한 친구의 공개 일정만 볼 수 있어요.");
+        }
+        LocalDate monday = (date == null ? LocalDate.now(SEOUL) : date)
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        var events = calendarEventRepository.findSharedRange(viewer, owner,
+                monday.atStartOfDay(SEOUL).toOffsetDateTime(),
+                monday.plusWeeks(1).atStartOfDay(SEOUL).toOffsetDateTime());
+        return new FriendScheduleWeek(monday, monday.plusDays(6), events);
+    }
+
+    public record FriendScheduleWeek(LocalDate start, LocalDate end, List<FriendCalendarEventDTO> events) {
     }
 
     @Transactional(readOnly = true)

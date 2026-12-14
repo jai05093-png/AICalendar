@@ -73,7 +73,9 @@ function respond(friendship, newStatus) {
 function render() {
     // 같은 친구 관계 응답을 상태와 요청 방향으로 나누어 세 목록을 만든다.
     showList(acceptedList, relationships.filter((entry) => entry.status === "ACCEPTED")
-        .map((entry) => row(entry, "회원 ID " + entry.user_id)), "아직 추가된 친구가 없어요.");
+        .map((entry) => row(entry, "회원 ID " + entry.user_id, [
+            action("공개 일정 보기", () => showFriendSchedule(entry))
+        ])), "아직 추가된 친구가 없어요.");
     showList(receivedList, relationships.filter((entry) => entry.incoming && entry.status !== "ACCEPTED")
         .map((entry) => row(entry, names[entry.status], entry.status === "PENDING" ? [
             action("수락", () => respond(entry, "ACCEPTED")),
@@ -150,6 +152,65 @@ searchForm.onsubmit = (event) => {
         status.textContent = "";
     });
 };
+
+const scheduleDialog = document.querySelector("#friend-schedule");
+const scheduleWeek = document.querySelector("#friend-schedule-week");
+const scheduleStatus = document.querySelector("#friend-schedule-status");
+const scheduleEvents = document.querySelector("#friend-schedule-events");
+const schedulePrev = document.querySelector("#friend-schedule-prev");
+const scheduleNext = document.querySelector("#friend-schedule-next");
+const scheduleTime = new Intl.DateTimeFormat("ko-KR", {
+    dateStyle: "short", timeStyle: "short", timeZone: "Asia/Seoul"
+});
+let scheduleRequest;
+let scheduleMonday;
+let scheduleFriend;
+
+function showFriendSchedule(friend) {
+    scheduleFriend = friend;
+    document.querySelector("#friend-schedule-title").textContent = friend.display_name + "님의 공개 일정";
+    scheduleDialog.showModal();
+    loadFriendSchedule();
+}
+
+async function loadFriendSchedule(week) {
+    scheduleRequest?.abort();
+    const controller = new AbortController();
+    scheduleRequest = controller;
+    schedulePrev.disabled = scheduleNext.disabled = true;
+    scheduleEvents.replaceChildren();
+    scheduleWeek.textContent = "";
+    scheduleStatus.textContent = "공개 일정을 불러오는 중이에요.";
+    const query = week ? "?" + new URLSearchParams({week}) : "";
+    try {
+        const data = await request("/api/calendar/events/shared/" + scheduleFriend.user_id + query,
+            {signal: controller.signal});
+        if (controller.signal.aborted) return;
+        scheduleMonday = data.start;
+        scheduleWeek.textContent = data.start + " ~ " + data.end + " (한국 시간)";
+        showList(scheduleEvents, data.events.map(event => row(
+            {display_name: event.title},
+            scheduleTime.format(new Date(event.starts_at)) + " ~ " + scheduleTime.format(new Date(event.ends_at))
+        )), "이 주에 공개된 일정이 없어요.");
+        scheduleStatus.textContent = "";
+        schedulePrev.disabled = scheduleNext.disabled = false;
+    } catch (error) {
+        if (!controller.signal.aborted) scheduleStatus.textContent = error.message;
+    }
+}
+
+function moveFriendSchedule(days) {
+    const date = new Date(scheduleMonday + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() + days);
+    loadFriendSchedule(date.toISOString().slice(0, 10));
+}
+
+schedulePrev.onclick = () => moveFriendSchedule(-7);
+scheduleNext.onclick = () => moveFriendSchedule(7);
+document.querySelector("#friend-schedule-close").onclick = () => scheduleDialog.close();
+scheduleDialog.addEventListener("close", () => {
+    if (!scheduleDialog.open) scheduleRequest?.abort();
+});
 
 if (new URLSearchParams(location.search).has("friends")) {
     document.querySelector("#open-friends").click();

@@ -9,6 +9,7 @@ export function mountSleepChat(root, onSessionExpired) {
         '    <label>질문 <input name="question" maxlength="250" required value="최근 7일 평균 수면시간과 기록 일수를 알려줘"></label>',
         '    <div class="chat-suggestions">',
         '      <button type="button" data-chat-example="최근 7일 평균 수면시간과 기록 일수를 알려줘">최근 7일 수면</button>',
+        '      <button type="button" data-chat-example="이번 주와 지난주 평균 수면시간을 비교해 줘">주간 수면 비교</button>',
         '      <button type="button" data-chat-example="오늘 첫 일정이 뭐야?">오늘 첫 일정</button>',
         '      <button type="button" data-chat-example="오늘 일정 알려줘">오늘 일정 전체</button>',
         '      <button type="button" data-chat-example="내일 첫 일정이 뭐야?">내일 첫 일정</button>',

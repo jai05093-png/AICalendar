@@ -13,6 +13,13 @@ import org.springframework.data.repository.query.Param;
 public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
 
     @Query("""
+            select count(f) from Friendship f where f.status = 'ACCEPTED'
+              and ((f.requester_id = :viewer and f.addressee_id = :owner)
+                or (f.requester_id = :owner and f.addressee_id = :viewer))
+            """)
+    long countAcceptedBetween(@Param("viewer") Long viewer, @Param("owner") Long owner);
+
+    @Query("""
             select f from Friendship f
             where f.requester_id = :user_id or f.addressee_id = :user_id
             order by f.requested_at desc, f.friendship_id desc

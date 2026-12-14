@@ -42,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -76,6 +77,60 @@ class AiCalendarApplicationTests {
 
     @Autowired
     private WebApplicationContext webContext;
+
+    @Test
+    @Transactional
+    void friendScheduleRequiresAcceptanceAndOnlyTheOwnerCanChangeIt() throws Exception {
+        Long owner = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "작성자").getUser_id();
+        Long friend = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "친구").getUser_id();
+        Long stranger = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "다른 회원").getUser_id();
+        var monday = LocalDate.now(java.time.ZoneId.of("Asia/Seoul"))
+                .with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        var start = monday.atTime(9, 0).atOffset(ZoneOffset.ofHours(9));
+        Long event = calendarEventService.createForMember(owner, new CalendarEventUpdateRequestDTO(
+                "공개 일정", "내부 설명", null, start, start.plusHours(1), "FRIENDS")).getEvent_id();
+        calendarEventService.createForMember(owner, new CalendarEventUpdateRequestDTO(
+                "비공개 일정", null, null, start, start.plusHours(1), "PRIVATE"));
+        calendarEventService.createForMember(owner, new CalendarEventUpdateRequestDTO(
+                "다음 주 일정", null, null, start.plusWeeks(1), start.plusWeeks(1).plusHours(1), "FRIENDS"));
+        Long relationship = friendshipService.createForMember(friend, owner).getFriendship_id();
+        var mvc = MockMvcBuilders.webAppContextSetup(webContext).build();
+        var friendRequest = new MockHttpServletRequest();
+        CalendarSession.open(friendRequest, friend);
+        var friendSession = (MockHttpSession) friendRequest.getSession(false);
+        var strangerRequest = new MockHttpServletRequest();
+        CalendarSession.open(strangerRequest, stranger);
+        var ownerRequest = new MockHttpServletRequest();
+        CalendarSession.open(ownerRequest, owner);
+        var ownerSession = (MockHttpSession) ownerRequest.getSession(false);
+        String shared = "/api/calendar/events/shared/" + owner;
+        mvc.perform(get(shared)).andExpect(status().isUnauthorized());
+        mvc.perform(get(shared).session(friendSession)).andExpect(status().isForbidden());
+        friendshipService.respondForMember(relationship, owner, new FriendshipUpdateRequestDTO("ACCEPTED"));
+        mvc.perform(get(shared).session((MockHttpSession) strangerRequest.getSession(false)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(shared).session(friendSession)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.start").value(monday.toString()))
+                .andExpect(jsonPath("$.events.length()").value(1))
+                .andExpect(jsonPath("$.events[0].title").value("공개 일정"))
+                .andExpect(jsonPath("$.events[0].description").doesNotExist());
+        mvc.perform(get(shared).param("week", monday.plusWeeks(1).toString()).session(friendSession))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.events[0].title").value("다음 주 일정"));
+        String target = "/api/calendar/events/" + event;
+        String update = """
+                {"title":"수정된 공개 일정","starts_at":"%s","ends_at":"%s","visibility":"FRIENDS"}
+                """.formatted(start, start.plusHours(1));
+        mvc.perform(put(target).session(friendSession).header("X-Calendar-CSRF", CalendarSession.csrfToken(friendRequest))
+                .contentType(MediaType.APPLICATION_JSON).content(update)).andExpect(status().isNotFound());
+        mvc.perform(delete(target).session(friendSession).header("X-Calendar-CSRF", CalendarSession.csrfToken(friendRequest)))
+                .andExpect(status().isNotFound());
+        mvc.perform(put(target).session(ownerSession).header("X-Calendar-CSRF", CalendarSession.csrfToken(ownerRequest))
+                .contentType(MediaType.APPLICATION_JSON).content(update)).andExpect(status().isOk());
+        mvc.perform(delete(target).session(ownerSession).header("X-Calendar-CSRF", CalendarSession.csrfToken(ownerRequest)))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(shared).session(friendSession)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.events.length()").value(0));
+    }
 
     @Test
     @Transactional

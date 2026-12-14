@@ -14,6 +14,18 @@ import org.springframework.data.repository.query.Param;
 
 public interface CalendarEventRepository extends JpaRepository<CalendarEvent, Long> {
 
+    @Query("""
+            select new min.boot.aicalendar.event.FriendCalendarEventDTO(e.title, e.starts_at, e.ends_at)
+            from CalendarEvent e where e.owner_id = :owner and e.visibility = 'FRIENDS'
+              and e.starts_at < :end and e.ends_at > :start
+              and exists (select f.friendship_id from Friendship f where f.status = 'ACCEPTED'
+                and ((f.requester_id = :viewer and f.addressee_id = :owner)
+                  or (f.requester_id = :owner and f.addressee_id = :viewer)))
+            order by e.starts_at, e.event_id
+            """)
+    List<FriendCalendarEventDTO> findSharedRange(@Param("viewer") Long viewer, @Param("owner") Long owner,
+            @Param("start") OffsetDateTime start, @Param("end") OffsetDateTime end);
+
     // 일정에 연결된 알림은 Oracle 외래 키의 ON DELETE CASCADE로 함께 정리된다.
     @Modifying
     @Query("delete from CalendarEvent e where e.ends_at < :cutoff")

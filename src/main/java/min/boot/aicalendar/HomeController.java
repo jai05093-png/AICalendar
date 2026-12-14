@@ -1,9 +1,13 @@
 package min.boot.aicalendar;
 // 기존 웹 화면을 제공하고 로그인하지 않은 회원의 보호된 화면 접근을 로그인 페이지로 돌린다.
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import jakarta.servlet.http.HttpServletRequest;
 import min.boot.aicalendar.user.CalendarSession;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -16,6 +20,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Controller
 class HomeController {
+    private static final String CALENDAR_PAGE = "templates/calendar.html";
+    private final boolean retentionEnabled;
+
+    HomeController(@Value("${aicalendar.event-retention.enabled:false}") String retentionEnabled) {
+        this.retentionEnabled = "true".equalsIgnoreCase(retentionEnabled);
+    }
 
     @GetMapping("/")
     String home(HttpServletRequest request) {
@@ -28,8 +38,20 @@ class HomeController {
     }
 
     @GetMapping("/calendar")
-    ResponseEntity<Resource> calendar(HttpServletRequest request) {
-        return calendarPage(request, "templates/calendar.html");
+    ResponseEntity<Resource> calendar(HttpServletRequest request) throws IOException {
+        var response = calendarPage(request, CALENDAR_PAGE);
+        Resource page = response.getBody();
+        if (page == null) {
+            return response;
+        }
+        String notice = retentionEnabled
+                ? "<p>종료 후 1년이 지나면 연결된 알림과 함께 삭제돼요</p>"
+                : "";
+        String html = page.getContentAsString(StandardCharsets.UTF_8)
+                .replace("<!-- EVENT_RETENTION_NOTICE -->", notice);
+        return ResponseEntity.ok().contentType(new MediaType("text", "html", StandardCharsets.UTF_8))
+                .cacheControl(CacheControl.noStore())
+                .body(new ByteArrayResource(html.getBytes(StandardCharsets.UTF_8)));
     }
 
     @GetMapping("/calendar/react")

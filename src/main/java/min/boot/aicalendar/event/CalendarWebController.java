@@ -54,6 +54,15 @@ public class CalendarWebController {
         return toResponse(calendarEventService.createForMember(CalendarSession.requireWriteAccess(request), input));
     }
 
+    @GetMapping("/shared/{owner_id}")
+    public ResponseEntity<CalendarEventService.FriendScheduleWeek> readFriend(
+            @PathVariable("owner_id") Long owner_id,
+            @RequestParam(value = "week", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate week,
+            HttpServletRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(calendarEventService.readFriendWeek(CalendarSession.requireUserId(request), owner_id, week));
+    }
+
     @GetMapping("/holidays")
     public Map<LocalDate, String> holidays(HttpServletRequest request) {
         CalendarSession.requireUserId(request);
