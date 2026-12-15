@@ -1,3 +1,4 @@
+// 파일 역할 — 친구 관계 API 요청을 받아 입력을 읽고 Service를 호출한다. 주소와 HTTP 요청 방식은 매핑 어노테이션에서 확인한다.
 package min.boot.aicalendar.friendship;
 // 기존 친구 CRUD API를 제공한다. 요청별 회원 확인 방식은 서비스에서 적용한다.
 

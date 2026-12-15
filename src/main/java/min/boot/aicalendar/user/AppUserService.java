@@ -1,3 +1,4 @@
+// 파일 역할 — 회원에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.user;
 // 회원 등록·인증·수정·삭제 규칙을 처리한다. 이메일 중복과 연결 데이터는 Oracle 제약과 함께 확인한다.
 

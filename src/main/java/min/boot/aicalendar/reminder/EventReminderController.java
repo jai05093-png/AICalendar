@@ -1,3 +1,4 @@
+// 파일 역할 — 예약 알림 API 요청을 받아 입력을 읽고 Service를 호출한다. 주소와 HTTP 요청 방식은 매핑 어노테이션에서 확인한다.
 package min.boot.aicalendar.reminder;
 // 일정별 알림 예약의 등록·조회·수정·삭제 API다. URL의 일정 ID로 대상을 정한다.
 

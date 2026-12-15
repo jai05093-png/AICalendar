@@ -1,3 +1,4 @@
+// 파일 역할 — 수면 기록를 Oracle에서 조회하고 저장하는 통로다. JPA가 기본 처리를 제공하고, 별도 조회 조건은 여기서 찾을 수 있다.
 package min.boot.aicalendar.sleep;
 
 import java.time.OffsetDateTime;

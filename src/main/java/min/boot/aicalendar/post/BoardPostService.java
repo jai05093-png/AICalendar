@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 글에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.post;
 // 게시글의 입력값과 공개 범위를 관리하고 작성자에게만 수정과 삭제를 허용한다.
 
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+// 화면에서 모임이라고 부르는 글을 관리한다. 글의 공개 범위는 조회 권한을 판단할 때 쓰인다.
 @Service
 public class BoardPostService {
 

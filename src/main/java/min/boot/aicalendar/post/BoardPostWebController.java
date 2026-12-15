@@ -1,3 +1,4 @@
+// 파일 역할 — 웹에서 보는 모임 화면과 관련 요청을 처리한다. 공개 범위와 글 처리는 BoardPostService를 함께 본다.
 package min.boot.aicalendar.post;
 // 게시판 화면이 호출하는 페이지 조회, 상세, 작성, 수정, 삭제 API다.
 

@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 상세 화면의 댓글 요청을 받는다. 댓글을 실제로 처리하는 부분은 BoardCommentService다.
 package min.boot.aicalendar.post;
 // 특정 게시글 아래의 댓글 API다. 로그인 세션으로 사용자를 식별한다.
 

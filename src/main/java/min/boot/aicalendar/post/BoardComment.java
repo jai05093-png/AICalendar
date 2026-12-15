@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 댓글의 DB 행을 Java 객체로 표현한다. 테이블과 컬럼이 어떤 필드와 이어지는지 매핑 어노테이션을 확인한다.
 package min.boot.aicalendar.post;
 // BOARD_COMMENT를 매핑한다. post_id와 author_id로 원글과 댓글 작성자를 가리킨다.
 

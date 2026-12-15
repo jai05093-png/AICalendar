@@ -1,3 +1,4 @@
+// 파일 역할 — 설정에 따라 오래된 일정을 정리하는 부분이다. 어떤 시점의 일정이 정리 대상인지 살펴볼 수 있다.
 package min.boot.aicalendar.event;
 
 import java.time.OffsetDateTime;

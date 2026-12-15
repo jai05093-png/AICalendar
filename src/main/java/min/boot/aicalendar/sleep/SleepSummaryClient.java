@@ -1,3 +1,4 @@
+// 파일 역할 — Spring Boot가 Python API를 부르는 곳이다. 요청 주소와 JSON으로 보낼 자료를 짝지어 읽으면 두 프로젝트가 어떻게 연결되는지 알 수 있다.
 package min.boot.aicalendar.sleep;
 
 import java.net.http.HttpClient;
@@ -37,6 +38,7 @@ public class SleepSummaryClient {
         return RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
+    // Spring Boot에서 회원의 기록을 고른 뒤 Python에 시각 목록을 보내 평균 계산을 맡긴다.
     public SleepSummaryResponseDTO summarize(List<SleepPeriod> periods) {
         return request(client, "/internal/sleep-summary", periods, SleepSummaryResponseDTO.class);
     }
@@ -50,6 +52,7 @@ public class SleepSummaryClient {
         return request(chatClient, "/internal/sleep-week-comparison", input, SleepChatResponseDTO.class);
     }
 
+    // 조회가 끝난 일정 목록을 Python에 전달해 챗봇에서 읽을 문장으로 바꾼다.
     public SleepChatResponseDTO upcomingSchedule(UpcomingSchedule schedule) {
         return request(client, "/internal/upcoming-schedule", schedule, SleepChatResponseDTO.class);
     }

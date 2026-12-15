@@ -1,3 +1,4 @@
+// 파일 역할 — 친구 관계에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.friendship;
 // 친구 요청을 저장하고 수신자만 응답하도록 검사한다. 요청 취소 시 현재 상태를 다시 확인한다.
 
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+// 친구 관계의 상태를 관리한다. 친구 요청을 보낸 상태와 수락한 상태를 구분해서 읽자.
 @Service
 public class FriendshipService {
 

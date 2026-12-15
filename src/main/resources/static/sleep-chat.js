@@ -1,3 +1,4 @@
+// 파일 역할 — 달력의 챗봇 질문을 Spring Boot로 보내고 받은 답변을 표시한다. 답변을 만드는 흐름은 SleepLogController에서 이어진다.
 // AI 챗봇은 기존 달력과 React 달력에서 공유한다.
 export function mountSleepChat(root, onSessionExpired) {
     const abort = new AbortController();

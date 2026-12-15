@@ -1,3 +1,4 @@
+// 파일 역할 — 달력의 알림 목록과 읽음 요청이 도착하는 곳이다. 예약된 알림의 상태가 바뀌는 과정은 Python의 reminder_service.py를 함께 본다.
 package min.boot.aicalendar.reminder;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+// 로그인한 달력에서 알림 목록을 열거나 읽었다고 표시할 때 들어오는 웹 요청을 받는다.
 @RestController
 @RequestMapping("/api/calendar")
 public class ReminderWebController {

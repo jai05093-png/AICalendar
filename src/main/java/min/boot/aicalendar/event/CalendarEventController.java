@@ -1,3 +1,4 @@
+// 파일 역할 — 달력 일정 API 요청을 받아 입력을 읽고 Service를 호출한다. 주소와 HTTP 요청 방식은 매핑 어노테이션에서 확인한다.
 package min.boot.aicalendar.event;
 // 기존 일정 단건 CRUD API의 요청을 받아 회원 확인과 저장 처리를 서비스에 맡긴다.
 

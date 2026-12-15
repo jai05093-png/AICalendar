@@ -1,3 +1,4 @@
+// 파일 역할 — 달력 일정의 DB 행을 Java 객체로 표현한다. 테이블과 컬럼이 어떤 필드와 이어지는지 매핑 어노테이션을 확인한다.
 package min.boot.aicalendar.event;
 // CALENDAR_EVENT를 매핑한다. 시작·종료 시각에는 오프셋이 있고, owner_id는 일정 소유자의 ID다.
 

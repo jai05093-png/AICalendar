@@ -1,3 +1,4 @@
+// 파일 역할 — 회원 API 요청을 받아 입력을 읽고 Service를 호출한다. 주소와 HTTP 요청 방식은 매핑 어노테이션에서 확인한다.
 package min.boot.aicalendar.user;
 // 회원 CRUD의 HTTP 요청을 받아 서비스로 전달하고, 응답 DTO로 공개 필드를 제한한다.
 

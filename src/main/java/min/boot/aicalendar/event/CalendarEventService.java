@@ -1,3 +1,4 @@
+// 파일 역할 — 달력 일정에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.event;
 // 일정 입력값과 소유권을 검사하고, 일반 일정·반복 일정·일괄 삭제를 트랜잭션으로 처리한다.
 
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+// 일정 등록·조회·수정·삭제의 규칙을 적용한 뒤 Repository에 Oracle 작업을 맡긴다.
 @Service
 public class CalendarEventService {
 

@@ -1,3 +1,4 @@
+// 파일 역할 — 친구 관계의 DB 행을 Java 객체로 표현한다. 테이블과 컬럼이 어떤 필드와 이어지는지 매핑 어노테이션을 확인한다.
 package min.boot.aicalendar.friendship;
 // FRIENDSHIP 한 행을 매핑한다. 요청자와 수신자를 보관하고 응답 시 상태와 시각을 기록한다.
 

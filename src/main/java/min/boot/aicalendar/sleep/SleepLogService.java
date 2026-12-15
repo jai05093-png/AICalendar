@@ -1,3 +1,4 @@
+// 파일 역할 — 수면 기록에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.sleep;
 
 import java.time.LocalDate;
@@ -59,6 +60,7 @@ public class SleepLogService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "회원을 찾을 수 없어요."));
     }
 
+    // 새 기록은 전체와 비교하고, 수정할 때는 현재 기록의 번호만 비교에서 제외한다.
     private void requireNoOverlap(Long user_id, Long excluded_id, SleepPeriod period) {
         if (repository.countOverlapping(user_id, excluded_id, period.slept_at(), period.woke_at()) > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -110,6 +112,7 @@ public class SleepLogService {
         return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
+    // 날짜 범위는 한국 시간 자정으로 바꾼다. 시작 자정은 포함하고 끝 자정은 제외한다.
     private List<SleepLogRecordDTO> readWakeDates(Long user_id, LocalDate start, LocalDate endExclusive) {
         return repository.findRecent(user_id, start.atStartOfDay(SEOUL).toOffsetDateTime(),
                 endExclusive.atStartOfDay(SEOUL).toOffsetDateTime());

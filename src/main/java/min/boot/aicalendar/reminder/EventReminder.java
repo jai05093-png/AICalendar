@@ -1,3 +1,4 @@
+// 파일 역할 — 예약 알림의 DB 행을 Java 객체로 표현한다. 테이블과 컬럼이 어떤 필드와 이어지는지 매핑 어노테이션을 확인한다.
 package min.boot.aicalendar.reminder;
 // EVENT_REMINDER를 매핑한다. 일정 ID, 예약 간격, 예약 시각, 표시·읽음 상태를 보관한다.
 

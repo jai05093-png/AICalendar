@@ -1,3 +1,4 @@
+// 파일 역할 — 회원를 Oracle에서 조회하고 저장하는 통로다. JPA가 기본 처리를 제공하고, 별도 조회 조건은 여기서 찾을 수 있다.
 package min.boot.aicalendar.user;
 // 회원 엔티티를 Oracle에서 읽고 저장한다. 회원 검색은 표시 이름과 ID만 조회한다.
 

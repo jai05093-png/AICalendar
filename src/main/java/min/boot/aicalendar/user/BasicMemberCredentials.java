@@ -1,3 +1,4 @@
+// 파일 역할 — HTTP Basic 인증에서 받은 회원 인증 정보를 다룬다. 모바일의 API 요청과 연결해 읽을 수 있다.
 package min.boot.aicalendar.user;
 // 기존 Basic 인증 API의 Authorization 헤더에서 회원 ID와 비밀번호를 읽는다.
 

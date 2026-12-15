@@ -1,3 +1,4 @@
+// 파일 역할 — 웹 로그인 상태를 다루는 API의 진입점이다. 브라우저가 현재 회원을 확인하는 흐름은 React의 AuthApp.jsx와 함께 읽는다.
 package min.boot.aicalendar.user;
 // 브라우저 로그인·세션 확인·로그아웃 API를 제공한다.
 
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+// 로그인 상태를 확인하는 웹 API다. 회원 정보가 들어 있는 로그인 세션부터 따라가면 된다.
 @RestController
 public class AppUserSessionController {
 

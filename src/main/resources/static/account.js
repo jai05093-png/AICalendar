@@ -1,3 +1,4 @@
+// 파일 역할 — 기존 로그인·회원가입 화면의 입력과 제출 동작을 처리한다. HTML의 폼과 서버 요청이 연결되는 곳이다.
 // Spring Boot가 제공하는 기존 로그인·회원가입 화면의 폼 제출을 처리한다.
 import { validateAccountInput } from "./account-validation.js";
 

@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 화면의 글·댓글·참석 관련 버튼과 입력 동작을 처리한다. 웹 화면이 서버로 요청을 보내는 부분을 확인할 수 있다.
 // 게시판 목록과 상세 창, 작성·수정 폼, 상세 아래 댓글을 API에 연결한다.
 const api = "/api/board/posts";
 const visibilityFilter = document.querySelector("#meeting-visibility");

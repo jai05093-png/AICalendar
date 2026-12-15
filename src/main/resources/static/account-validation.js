@@ -1,3 +1,4 @@
+// 파일 역할 — 계정 화면에서 입력 형식을 확인하는 함수를 모아 둔다. 로그인·가입을 누르기 전에 입력 오류를 알려 주는 데 쓴다.
 // 기존 화면과 React에서 계정 입력 규칙을 함께 사용한다.
 export function validateAccountInput(data, signup) {
     if (signup && !data.display_name.trim()) {

@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 참석 여부에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.post;
 
 import java.util.HashMap;

@@ -1,3 +1,4 @@
+// 파일 역할 — 예약 알림에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.reminder;
 // 일정 소유권을 확인한 뒤 알림 예약 시각을 계산하고 저장하거나 변경한다.
 

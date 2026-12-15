@@ -1,3 +1,4 @@
+// 파일 역할 — 취침·기상 입력과 수면 기록 목록의 화면 동작을 담당한다. 저장·수정·삭제의 최종 검사는 Spring Boot에서 읽는다.
 // 두 달력에서 동일한 수면 기록 창과 저장 흐름을 사용한다.
 const sleepLogsUrl = "/api/calendar/sleep-logs";
 

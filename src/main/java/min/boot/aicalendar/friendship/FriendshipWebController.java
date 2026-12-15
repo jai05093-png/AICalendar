@@ -1,3 +1,4 @@
+// 파일 역할 — 친구 화면의 요청을 받는다. 친구 관계가 바뀌는 규칙은 FriendshipService에서 확인한다.
 package min.boot.aicalendar.friendship;
 // 로그인 세션을 사용해 친구 검색·목록·요청·응답·취소를 제공한다.
 

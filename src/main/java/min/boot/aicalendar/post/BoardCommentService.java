@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 댓글에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.post;
 // 게시글을 읽을 수 있는 회원에게 댓글 접근을 허용하고, 변경은 댓글 작성자로 제한한다.
 

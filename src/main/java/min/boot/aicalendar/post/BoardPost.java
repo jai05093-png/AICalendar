@@ -1,3 +1,4 @@
+// 파일 역할 — 모임 글의 DB 행을 Java 객체로 표현한다. 테이블과 컬럼이 어떤 필드와 이어지는지 매핑 어노테이션을 확인한다.
 package min.boot.aicalendar.post;
 // BOARD_POST를 매핑한다. 긴 본문은 Oracle CLOB으로 저장하고 공개 범위를 함께 보관한다.
 

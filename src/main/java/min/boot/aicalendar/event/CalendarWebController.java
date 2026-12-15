@@ -1,3 +1,4 @@
+// 파일 역할 — 기존 달력 화면과 웹 달력에서 사용하는 요청의 진입점이다. 일정 업무 규칙은 CalendarEventService에서 이어서 읽는다.
 package min.boot.aicalendar.event;
 // 웹 캘린더의 기간 조회와 편집 API다. 회원 ID는 HTTP 세션에서 읽는다.
 

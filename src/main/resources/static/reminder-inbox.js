@@ -1,3 +1,4 @@
+// 파일 역할 — 미확인 알림을 불러와 화면에 표시한다. 사용자가 확인했을 때 서버에 읽음 상태를 전달하는 흐름을 함께 본다.
 // React와 기존 달력이 같은 알림함을 사용한다.
 export function mountReminderInbox(root, onSessionExpired) {
     const abort = new AbortController();

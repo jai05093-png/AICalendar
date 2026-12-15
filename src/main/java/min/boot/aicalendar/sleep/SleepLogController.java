@@ -1,3 +1,4 @@
+// 파일 역할 — 웹의 수면 기록·요약·챗봇 요청이 들어오는 곳이다. Oracle에서 필요한 자료를 준비하는 Service와 Python에 보내는 Client를 여기서 찾을 수 있다.
 package min.boot.aicalendar.sleep;
 
 import java.time.DateTimeException;
@@ -47,12 +48,14 @@ public class SleepLogController {
         this.calendarEventService = calendarEventService;
     }
 
+    // 달력이 요약을 요청하면 현재 회원의 기록을 조회해 Python 계산 API에 전달한다.
     @GetMapping("/api/calendar/sleep-summary")
     public ResponseEntity<SleepSummaryResponseDTO> summary(HttpServletRequest request) {
         Long user_id = CalendarSession.requireUserId(request);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(sleepSummaryClient.summarize(sleepLogService.readRecentPeriods(user_id)));
     }
 
+    // 질문의 종류에 따라 수면 기록이나 일정 정보를 준비하고 해당 답변 API에 전달한다.
     @PostMapping({"/api/calendar/chat", "/api/calendar/sleep-chat"})
     public ResponseEntity<SleepChatResponseDTO> chat(
             @RequestBody SleepChatRequestDTO input, HttpServletRequest request) {
@@ -188,6 +191,7 @@ public class SleepLogController {
                 "invalid_date_range");
     }
 
+    // 수면 관리 목록과 요약은 사용 목적이 다르다. 여기는 수정할 개별 기록을 조회한다.
     @GetMapping("/api/calendar/sleep-logs")
     public ResponseEntity<List<SleepLogRecordDTO>> recentLogs(
             @RequestParam(name = "range", defaultValue = "RECENT") SleepLogService.LogRange range,

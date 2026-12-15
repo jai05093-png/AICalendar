@@ -1,3 +1,4 @@
+// 파일 역할 — 친구 화면에서 목록과 친구 요청을 처리한다. 공개 일정 조회로 넘어가는 동작도 서버의 친구·일정 권한 확인과 함께 읽는다.
 // 기존 달력의 친구 창에서 회원 검색, 친구 관계 목록, 요청 버튼을 연결한다.
 const endpoint = "/api/calendar/friends";
 const dialog = document.querySelector("#friends-dialog");
