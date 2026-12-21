@@ -350,18 +350,18 @@ class AiCalendarApplicationTests {
         Long post = boardPostService.createForMember(author, new BoardPostCreateRequestDTO(
                 "친구 모임", "내용", "FRIENDS", start, start.plusHours(2), "보드게임 카페")).getPost_id();
 
-        assertEquals(new MeetingAttendanceResponseDTO(null, 0), meetingAttendanceService.read(post, author));
+        assertEquals(new MeetingAttendanceResponseDTO(null, 0, 0, java.util.List.of(), java.util.List.of()), meetingAttendanceService.read(post, author));
         assertEquals(404, assertThrows(ResponseStatusException.class,
                 () -> meetingAttendanceService.respond(post, friend, "ATTENDING")).getStatusCode().value());
         friendshipService.respondForMember(friendship_id, friend, new FriendshipUpdateRequestDTO("ACCEPTED"));
         entityManager.flush();
-        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1),
+        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1, 0, java.util.List.of("친구"), java.util.List.of()),
                 meetingAttendanceService.respond(post, friend, "ATTENDING"));
-        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1),
+        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1, 0, java.util.List.of("친구"), java.util.List.of()),
                 meetingAttendanceService.respond(post, friend, "ATTENDING"));
-        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 2),
+        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 2, 0, java.util.List.of("주최자", "친구"), java.util.List.of()),
                 meetingAttendanceService.respond(post, author, "ATTENDING"));
-        assertEquals(new MeetingAttendanceResponseDTO("DECLINED", 1),
+        assertEquals(new MeetingAttendanceResponseDTO("DECLINED", 1, 1, java.util.List.of("주최자"), java.util.List.of("친구")),
                 meetingAttendanceService.respond(post, friend, "DECLINED"));
         var item = meetingAttendanceService.addCounts(boardPostService.list(author, 0).getContent()).getFirst();
         assertEquals(1L, item.attending_count());
@@ -377,8 +377,8 @@ class AiCalendarApplicationTests {
                 () -> meetingAttendanceService.respond(post, author, "DECLINED")).getStatusCode().value());
         assertEquals(409, assertThrows(ResponseStatusException.class,
                 () -> meetingAttendanceService.respond(post, friend, "ATTENDING")).getStatusCode().value());
-        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1), meetingAttendanceService.read(post, author));
-        assertEquals(new MeetingAttendanceResponseDTO("DECLINED", 1), meetingAttendanceService.read(post, friend));
+        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1, 1, java.util.List.of("주최자"), java.util.List.of("친구")), meetingAttendanceService.read(post, author));
+        assertEquals(new MeetingAttendanceResponseDTO("DECLINED", 1, 1, java.util.List.of("주최자"), java.util.List.of("친구")), meetingAttendanceService.read(post, friend));
 
         boardPostService.deleteForMember(post, author);
         entityManager.flush();
@@ -491,6 +491,52 @@ class AiCalendarApplicationTests {
         mvc.perform(get("/api/board/posts").param("closed", "true")
                 .session((MockHttpSession) request.getSession(false)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @Transactional
+    void removingAcceptedFriendRevokesAccessAndAllowsNewRequest() throws Exception {
+        Long owner = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "작성자").getUser_id();
+        Long friend = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "친구").getUser_id();
+        Long stranger = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "다른 회원").getUser_id();
+        Long relationship = friendshipService.createForMember(friend, owner).getFriendship_id();
+        friendshipService.respondForMember(relationship, owner, new FriendshipUpdateRequestDTO("ACCEPTED"));
+        var start = OffsetDateTime.now().withNano(0);
+        Long meeting = boardPostService.createForMember(owner, new BoardPostCreateRequestDTO(
+                "친구 공개 모임", "내용", "FRIENDS", start, start.plusHours(2), "카페")).getPost_id();
+        calendarEventService.createForMember(owner, new CalendarEventUpdateRequestDTO(
+                "친구 공개 일정", null, null, start, start.plusHours(1), "FRIENDS"));
+        var mvc = MockMvcBuilders.webAppContextSetup(webContext).build();
+        var ownerRequest = new MockHttpServletRequest();
+        CalendarSession.open(ownerRequest, owner);
+        var ownerSession = (MockHttpSession) ownerRequest.getSession(false);
+        var friendRequest = new MockHttpServletRequest();
+        CalendarSession.open(friendRequest, friend);
+        var friendSession = (MockHttpSession) friendRequest.getSession(false);
+        var strangerRequest = new MockHttpServletRequest();
+        CalendarSession.open(strangerRequest, stranger);
+        var strangerSession = (MockHttpSession) strangerRequest.getSession(false);
+        String removal = "/api/calendar/friends/" + relationship + "/accepted";
+        String shared = "/api/calendar/events/shared/" + owner;
+        String detail = "/api/board/posts/" + meeting;
+        mvc.perform(get(shared).session(friendSession)).andExpect(status().isOk());
+        mvc.perform(get(detail).session(friendSession)).andExpect(status().isOk());
+        mvc.perform(delete(removal).session(strangerSession)
+                .header("X-Calendar-CSRF", CalendarSession.csrfToken(strangerRequest))).andExpect(status().isNotFound());
+        mvc.perform(delete(removal).session(ownerSession)).andExpect(status().isForbidden());
+        mvc.perform(delete(removal).session(ownerSession)
+                .header("X-Calendar-CSRF", CalendarSession.csrfToken(ownerRequest))).andExpect(status().isNoContent());
+        entityManager.flush();
+        assertEquals(0, friendshipService.readForMember(owner).size());
+        assertEquals(0, friendshipService.readForMember(friend).size());
+        mvc.perform(get(shared).session(friendSession)).andExpect(status().isForbidden());
+        mvc.perform(get(detail).session(friendSession)).andExpect(status().isNotFound());
+        assertEquals(false, boardPostService.list(friend, 0, "FRIENDS").getContent().stream()
+                .anyMatch(item -> item.post_id().equals(meeting)));
+        Long newRequest = friendshipService.createForMember(owner, friend).getFriendship_id();
+        assertEquals("PENDING", friendshipService.readForMember(friend).getFirst().status());
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> friendshipService.removeFriendForMember(newRequest, owner)).getStatusCode().value());
     }
 
     @Test

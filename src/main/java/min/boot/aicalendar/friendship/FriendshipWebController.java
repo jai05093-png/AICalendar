@@ -61,6 +61,13 @@ public class FriendshipWebController {
         friendshipService.respondForMember(friendship_id, CalendarSession.requireWriteAccess(request), input);
     }
 
+    // 수락된 친구의 삭제는 요청 취소와 구분해, 수락·취소 사이에 상태가 바뀌어도 오작동하지 않게 한다.
+    @DeleteMapping("/{friendship_id}/accepted")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeFriend(@PathVariable("friendship_id") Long friendship_id, HttpServletRequest request) {
+        friendshipService.removeFriendForMember(friendship_id, CalendarSession.requireWriteAccess(request));
+    }
+
     @DeleteMapping("/{friendship_id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancel(@PathVariable("friendship_id") Long friendship_id, HttpServletRequest request) {

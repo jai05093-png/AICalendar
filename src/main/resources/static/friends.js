@@ -41,8 +41,8 @@ function item(tag, text, className) {
     return element;
 }
 
-function action(label, handler) {
-    const button = item("button", label);
+function action(label, handler, className) {
+    const button = item("button", label, className);
     button.type = "button";
     button.disabled = busy;
     button.onclick = handler;
@@ -71,11 +71,17 @@ function respond(friendship, newStatus) {
     return mutate(endpoint + "/" + friendship.friendship_id, "PATCH", {status: newStatus}, message);
 }
 
+function removeFriend(friendship) {
+    if (!window.confirm(friendship.display_name + "님을 친구 목록에서 삭제할까요?")) return;
+    return mutate(endpoint + "/" + friendship.friendship_id + "/accepted", "DELETE", null, "친구를 삭제했어요.");
+}
+
 function render() {
     // 같은 친구 관계 응답을 상태와 요청 방향으로 나누어 세 목록을 만든다.
     showList(acceptedList, relationships.filter((entry) => entry.status === "ACCEPTED")
         .map((entry) => row(entry, "회원 ID " + entry.user_id, [
-            action("공개 일정 보기", () => showFriendSchedule(entry))
+            action("공개 일정 보기", () => showFriendSchedule(entry)),
+            action("친구 삭제", () => removeFriend(entry), "danger")
         ])), "아직 추가된 친구가 없어요.");
     showList(receivedList, relationships.filter((entry) => entry.incoming && entry.status !== "ACCEPTED")
         .map((entry) => row(entry, names[entry.status], entry.status === "PENDING" ? [

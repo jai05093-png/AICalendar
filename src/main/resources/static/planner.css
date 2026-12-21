@@ -248,6 +248,25 @@ dialog h2 { margin: 0; }
     padding-block: 0.75rem;
 }
 
+.attendance-roster:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 12px;
+    margin: 12px 0;
+}
+.attendance-roster section {
+    border: 1px solid #d8d7c9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+}
+.attendance-roster h4 {
+    margin: 0 0 6px;
+}
+.attendance-roster ul {
+    margin: 0;
+    padding-left: 20px;
+}
 .attendance-actions {
     display: flex;
     gap: 0.5rem;

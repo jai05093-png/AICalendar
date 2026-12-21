@@ -119,6 +119,17 @@ public class FriendshipService {
     }
 
     @Transactional
+    public void removeFriendForMember(Long friendship_id, Long user_id) {
+        // 친구 관계의 두 회원 중 한 명만 삭제할 수 있다. 잠금을 잡고 현재 수락 상태를 확인한다.
+        Friendship friendship = friendshipRepository.findRequestForDeletion(friendship_id, user_id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "친구 관계를 찾을 수 없습니다."));
+        if (!"ACCEPTED".equals(friendship.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "수락된 친구 관계만 삭제할 수 있습니다.");
+        }
+        friendshipRepository.delete(friendship);
+    }
+
+    @Transactional
     public void delete(Long friendship_id, Long user_id, String current_password) {
         appUserService.checkBasicPassword(user_id, current_password);
         Friendship friendship = friendshipRepository.findRequestForDeletion(friendship_id, user_id)

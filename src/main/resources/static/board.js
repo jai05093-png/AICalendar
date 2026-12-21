@@ -26,6 +26,9 @@ const saveComment = document.querySelector("#save-comment");
 const cancelComment = document.querySelector("#cancel-comment");
 const attendanceButtons = [...document.querySelectorAll("[data-attendance]")];
 const attendanceSummary = document.querySelector("#attendance-summary");
+const attendanceRoster = document.querySelector("#attendance-roster");
+const attendingNames = document.querySelector("#attending-names");
+const declinedNames = document.querySelector("#declined-names");
 const attendanceStatus = document.querySelector("#attendance-status");
 const attendanceClosed = document.querySelector("#attendance-closed");
 const commentStatus = document.querySelector("#comment-status");
@@ -173,6 +176,9 @@ async function showDetail(post) {
     commentStatus.textContent = "";
     attendanceStatus.textContent = "";
     attendanceSummary.textContent = "";
+    attendanceRoster.hidden = true;
+    attendingNames.replaceChildren();
+    declinedNames.replaceChildren();
     syncAttendanceControls();
     for (const button of attendanceButtons) button.setAttribute("aria-pressed", "false");
     try {
@@ -207,9 +213,22 @@ function attendanceUrl() {
     return api + "/" + currentPost.post_id + "/attendance";
 }
 
+// 서버에서 받은 이름을 텍스트로 표시하고 이전 명단은 교체한다.
+function renderNames(list, names) {
+    list.replaceChildren();
+    for (const name of names.length ? names : ["아직 응답한 회원이 없어요."]) {
+        const item = document.createElement("li");
+        item.textContent = name;
+        list.append(item);
+    }
+}
+
 function renderAttendance(result) {
     const myChoice = { ATTENDING: "참석", DECLINED: "불참" }[result.attendance] ?? "미응답";
-    attendanceSummary.textContent = "참석 " + result.attending_count + "명 · 내 응답 " + myChoice;
+    attendanceSummary.textContent = "참석 " + result.attending_count + "명 · 불참 " + result.declined_count + "명 · 내 응답 " + myChoice;
+    renderNames(attendingNames, result.attending_names);
+    renderNames(declinedNames, result.declined_names);
+    attendanceRoster.hidden = false;
     for (const button of attendanceButtons) {
         button.setAttribute("aria-pressed", String(button.dataset.attendance === result.attendance));
     }

@@ -1,6 +1,7 @@
 // 파일 역할 — 모임 참석 여부에 적용할 업무 규칙을 담는다. Controller가 넘긴 요청을 검토하고 저장·조회가 필요하면 Repository를 호출한다.
 package min.boot.aicalendar.post;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,13 +72,28 @@ public class MeetingAttendanceService {
     }
 
     private MeetingAttendanceResponseDTO summarize(Long post_id, Long user_id) {
-        return jdbc.sql("""
-                SELECT MAX(CASE WHEN user_id = ? THEN attendance END) AS my_attendance,
-                       COUNT(CASE WHEN attendance = 'ATTENDING' THEN 1 END) AS attending_count
-                FROM meeting_rsvp WHERE post_id = ?
-                """).params(user_id, post_id)
-                .query((rs, row) -> new MeetingAttendanceResponseDTO(
-                        rs.getString("my_attendance"), rs.getLong("attending_count")))
-                .single();
+        // 응답과 회원 이름을 한 번에 조회하고 명단의 크기로 인원을 계산한다.
+        List<AttendanceMember> members = jdbc.sql("""
+                SELECT r.user_id, u.display_name, r.attendance
+                FROM meeting_rsvp r JOIN app_user u ON u.user_id = r.user_id
+                WHERE r.post_id = ?
+                ORDER BY u.display_name, r.user_id
+                """).param(post_id)
+                .query((rs, row) -> new AttendanceMember(rs.getLong("user_id"),
+                        rs.getString("display_name"), rs.getString("attendance")))
+                .list();
+        List<String> attending_names = new ArrayList<>();
+        List<String> declined_names = new ArrayList<>();
+        String attendance = null;
+        for (AttendanceMember member : members) {
+            if (member.user_id().equals(user_id)) attendance = member.attendance();
+            if ("ATTENDING".equals(member.attendance())) attending_names.add(member.display_name());
+            if ("DECLINED".equals(member.attendance())) declined_names.add(member.display_name());
+        }
+        return new MeetingAttendanceResponseDTO(attendance, attending_names.size(), declined_names.size(),
+                attending_names, declined_names);
+    }
+
+    private record AttendanceMember(Long user_id, String display_name, String attendance) {
     }
 }
