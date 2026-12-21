@@ -1,3 +1,4 @@
+// 파일 역할 — React 개발 서버 설정이다. 브라우저에서 보낸 API 요청이 Spring Boot로 전달되는 위치를 확인할 수 있다.
 import { defineConfig } from "vite";
 
 export default defineConfig({

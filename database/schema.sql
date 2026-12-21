@@ -1,3 +1,4 @@
+-- 파일 역할 — Oracle의 테이블과 테이블 사이 관계를 만드는 기본 스크립트다. 회원 번호와 일정 번호가 다른 테이블에 어떻게 이어지는지 따라가면 된다.
 whenever oserror exit failure rollback
 whenever sqlerror exit sql.sqlcode rollback
 

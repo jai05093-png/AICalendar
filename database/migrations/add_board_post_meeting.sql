@@ -1,3 +1,4 @@
+-- 파일 역할 — 기존 글에 모임 날짜·시간·장소를 저장할 수 있도록 스키마를 확장한다.
 whenever sqlerror exit sql.sqlcode
 
 ALTER TABLE board_post ADD (

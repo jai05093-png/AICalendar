@@ -2,6 +2,7 @@
 package min.boot.aicalendar.post;
 // 게시글 공개 범위를 목록과 상세에 공통 적용한다. 목록은 본문을 제외한 데이터만 읽는다.
 
+import java.time.OffsetDateTime;
 import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
@@ -21,6 +22,7 @@ public interface BoardPostRepository extends JpaRepository<BoardPost, Long> {
             ))
             """;
 
+    // 종료 시각을 기준으로 먼저 분류한 뒤 페이지를 나눈다. 옛 글 중 종료 시각이 없는 글은 진행 목록에 둔다.
     // 목록에서는 작성자 이름과 제목만 조회해 CLOB 본문을 읽지 않는다.
     @Query("""
             select new min.boot.aicalendar.post.BoardPostListItemDTO(
@@ -28,12 +30,16 @@ public interface BoardPostRepository extends JpaRepository<BoardPost, Long> {
                 p.meeting_start, p.meeting_end, p.meeting_place
             )
             from BoardPost p, AppUser u
-            where p.author_id = u.user_id and (:visibility is null or p.visibility = :visibility) and
+            where p.author_id = u.user_id and (:visibility is null or p.visibility = :visibility)
+            and ((:closed = true and p.meeting_end <= :now)
+                or (:closed = false and (p.meeting_end is null or p.meeting_end > :now)))
+            and
             """ + VISIBLE_TO_MEMBER + """
             order by p.created_at desc, p.post_id desc
             """)
     Slice<BoardPostListItemDTO> findPostList(@Param("user_id") Long user_id,
-            @Param("visibility") String visibility, Pageable pageable);
+            @Param("visibility") String visibility, @Param("closed") boolean closed,
+            @Param("now") OffsetDateTime now, Pageable pageable);
 
     @Query("select p from BoardPost p where p.post_id = :post_id and " + VISIBLE_TO_MEMBER)
     Optional<BoardPost> findVisiblePost(@Param("post_id") Long post_id, @Param("user_id") Long user_id);

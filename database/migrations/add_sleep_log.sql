@@ -1,3 +1,4 @@
+-- 파일 역할 — 기존 Oracle 스키마에 수면 기록을 저장할 구조를 더하는 스크립트다.
 whenever sqlerror exit sql.sqlcode
 
 -- 실제 취침과 기상 시각을 로그인 회원별로 저장한다.

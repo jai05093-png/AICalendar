@@ -36,9 +36,10 @@ public class BoardPostWebController {
 
     @GetMapping
     public ResponseEntity<BoardPostListResponseDTO> list(@RequestParam(name = "page", defaultValue = "0") int page,
-            @RequestParam(name = "visibility", required = false) String visibility, HttpServletRequest request) {
+            @RequestParam(name = "visibility", required = false) String visibility,
+            @RequestParam(name = "closed", defaultValue = "false") boolean closed, HttpServletRequest request) {
         Long user_id = CalendarSession.requireUserId(request);
-        var posts = boardPostService.list(user_id, page, visibility);
+        var posts = boardPostService.list(user_id, page, visibility, closed);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(new BoardPostListResponseDTO(meetingAttendanceService.addCounts(posts.getContent()), posts.hasNext()));
     }

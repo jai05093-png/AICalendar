@@ -1,2 +1,3 @@
+// 파일 역할 — Gradle이 이 프로젝트를 어떤 이름으로 인식하는지 지정하는 시작 설정이다.
 // Gradle과 IntelliJ가 이 프로젝트를 식별할 때 사용하는 이름이다.
 rootProject.name = 'AICalendar'

@@ -40,6 +40,13 @@ public class MeetingAttendanceService {
                 .param(post_id).query(Long.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "모임을 찾을 수 없습니다."));
         boardPostService.readForMember(post_id, user_id);
+        // 모임 행 잠금을 얻은 뒤 DB 시각으로 종료 여부를 확인한다.
+        // 대기 중 종료되거나 다른 요청이 종료 시각을 바꾼 경우에도 변경을 거절한다.
+        long closed = jdbc.sql("SELECT COUNT(*) FROM board_post WHERE post_id = ? AND meeting_end <= SYSTIMESTAMP")
+                .param(post_id).query(Long.class).single();
+        if (closed > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "모집이 종료된 모임은 참석 응답을 변경할 수 없습니다.");
+        }
         int updated = jdbc.sql("UPDATE meeting_rsvp SET attendance = ? WHERE post_id = ? AND user_id = ?")
                 .params(attendance, post_id, user_id).update();
         if (updated == 0) {

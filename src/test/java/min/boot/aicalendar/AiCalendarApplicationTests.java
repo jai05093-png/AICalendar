@@ -204,9 +204,10 @@ class AiCalendarApplicationTests {
                 .session(session).header("X-Calendar-CSRF", csrf).contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"title":"모임","body":"설명","visibility":"PUBLIC",
-                         "meeting_start":"2026-12-11T19:30:00+09:00",
-                         "meeting_end":"2026-12-11T21:30:00+09:00","meeting_place":"보드게임 카페"}
-                        """))
+                         "meeting_start":"%s",
+                         "meeting_end":"%s","meeting_place":"보드게임 카페"}
+                        """.formatted(OffsetDateTime.now(ZoneOffset.ofHours(9)).withNano(0).plusDays(1),
+                                OffsetDateTime.now(ZoneOffset.ofHours(9)).withNano(0).plusDays(1).plusHours(2))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.meeting_place")
                         .value("보드게임 카페"));
@@ -300,7 +301,7 @@ class AiCalendarApplicationTests {
         Long request_id = friendshipService.createForMember(author, friend).getFriendship_id();
         friendshipService.respondForMember(request_id, friend, new FriendshipUpdateRequestDTO("ACCEPTED"));
 
-        var start = OffsetDateTime.parse("2026-12-11T19:30:00+09:00");
+        var start = OffsetDateTime.now().withNano(0).plusDays(1);
         var input = new BoardPostCreateRequestDTO("친구 모임", "내용", "FRIENDS",
                 start, start.plusHours(2), "보드게임 카페");
         Long post = boardPostService.createForMember(author, input).getPost_id();
@@ -345,7 +346,7 @@ class AiCalendarApplicationTests {
         Long friend = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "친구").getUser_id();
         Long outsider = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "다른 회원").getUser_id();
         Long friendship_id = friendshipService.createForMember(author, friend).getFriendship_id();
-        OffsetDateTime start = OffsetDateTime.parse("2026-12-11T19:30:00+09:00");
+        OffsetDateTime start = OffsetDateTime.now().withNano(0).plusDays(1);
         Long post = boardPostService.createForMember(author, new BoardPostCreateRequestDTO(
                 "친구 모임", "내용", "FRIENDS", start, start.plusHours(2), "보드게임 카페")).getPost_id();
 
@@ -366,6 +367,18 @@ class AiCalendarApplicationTests {
         assertEquals(1L, item.attending_count());
         assertEquals(404, assertThrows(ResponseStatusException.class,
                 () -> meetingAttendanceService.read(post, outsider)).getStatusCode().value());
+
+        // 종료 전 응답은 남아 있고 종료 후 응답 변경은 거절되어야 한다.
+        var ended = OffsetDateTime.now().withNano(0).minusHours(1);
+        boardPostService.updateForMember(post, author, new BoardPostUpdateRequestDTO(
+                "친구 모임", "내용", "FRIENDS", ended.minusHours(1), ended, "보드게임 카페"));
+        entityManager.flush();
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> meetingAttendanceService.respond(post, author, "DECLINED")).getStatusCode().value());
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> meetingAttendanceService.respond(post, friend, "ATTENDING")).getStatusCode().value());
+        assertEquals(new MeetingAttendanceResponseDTO("ATTENDING", 1), meetingAttendanceService.read(post, author));
+        assertEquals(new MeetingAttendanceResponseDTO("DECLINED", 1), meetingAttendanceService.read(post, friend));
 
         boardPostService.deleteForMember(post, author);
         entityManager.flush();
@@ -438,6 +451,46 @@ class AiCalendarApplicationTests {
                 .anyMatch(item -> item.post_id().equals(friendsPost)));
         var hidden = assertThrows(ResponseStatusException.class, () -> boardPostService.readForMember(friendsPost, outsider));
         assertEquals(404, hidden.getStatusCode().value());
+    }
+
+    @Test
+    @Transactional
+    void closedMeetingsAreSeparatedAndKeepFriendVisibility() throws Exception {
+        Long author = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "모임 작성자").getUser_id();
+        Long friend = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "친구").getUser_id();
+        Long stranger = appUserService.create(UUID.randomUUID() + "@example.invalid", "TestPassword!", "다른 회원").getUser_id();
+        Long relationship = friendshipService.createForMember(friend, author).getFriendship_id();
+        var now = OffsetDateTime.now();
+        Long open = boardPostService.createForMember(author, new BoardPostCreateRequestDTO(
+                "진행 중", "내용", "PUBLIC", now.minusHours(1), now.plusHours(1), "카페")).getPost_id();
+        Long pastPublic = boardPostService.createForMember(author, new BoardPostCreateRequestDTO(
+                "종료 전체", "내용", "PUBLIC", now.minusHours(2), now.minusHours(1), "카페")).getPost_id();
+        Long pastFriends = boardPostService.createForMember(author, new BoardPostCreateRequestDTO(
+                "종료 친구", "내용", "FRIENDS", now.minusHours(2), now.minusHours(1), "카페")).getPost_id();
+        assertEquals(true, boardPostService.list(stranger, 0, "PUBLIC", false).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(open)));
+        assertEquals(false, boardPostService.list(stranger, 0, "PUBLIC", false).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(pastPublic)));
+        assertEquals(true, boardPostService.list(stranger, 0, null, true).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(pastPublic)));
+        assertEquals(false, boardPostService.list(friend, 0, null, true).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(pastFriends)));
+        friendshipService.respondForMember(relationship, author, new FriendshipUpdateRequestDTO("ACCEPTED"));
+        assertEquals(true, boardPostService.list(friend, 0, null, true).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(pastFriends)));
+        assertEquals(false, boardPostService.list(stranger, 0, null, true).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(pastFriends)));
+        assertEquals(false, boardPostService.list(friend, 0, "FRIENDS", false).getContent().stream()
+                .anyMatch(item -> item.post_id().equals(pastFriends)));
+        assertEquals("종료 친구", boardPostService.readForMember(pastFriends, friend).getTitle());
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> boardPostService.readForMember(pastFriends, stranger)).getStatusCode().value());
+        var request = new MockHttpServletRequest();
+        CalendarSession.open(request, friend);
+        var mvc = MockMvcBuilders.webAppContextSetup(webContext).build();
+        mvc.perform(get("/api/board/posts").param("closed", "true")
+                .session((MockHttpSession) request.getSession(false)))
+                .andExpect(status().isOk());
     }
 
     @Test

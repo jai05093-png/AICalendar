@@ -67,11 +67,16 @@ public class BoardPostService {
 
     @Transactional(readOnly = true)
     public Slice<BoardPostListItemDTO> list(Long user_id, int page, String visibility) {
+        return list(user_id, page, visibility, false);
+    }
+
+    @Transactional(readOnly = true)
+    public Slice<BoardPostListItemDTO> list(Long user_id, int page, String visibility, boolean closed) {
         if (page < 0 || page > Integer.MAX_VALUE / PAGE_SIZE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "페이지 번호를 확인해 주세요.");
         }
         return boardPostRepository.findPostList(user_id, visibility == null ? null : validateVisibility(visibility),
-                PageRequest.of(page, PAGE_SIZE));
+                closed, OffsetDateTime.now(), PageRequest.of(page, PAGE_SIZE));
     }
 
     @Transactional

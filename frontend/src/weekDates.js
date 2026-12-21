@@ -1,3 +1,4 @@
+// 파일 역할 — 한국 시간 기준으로 주의 시작과 조회 날짜를 계산한다. 날짜 이동과 일정 표시가 같은 기준을 쓰게 돕는다.
 // 주간 달력에서 사용하는 KST 날짜·조회 구간과 일정 배치 계산을 모아 둔다.
 const dayMs = 86_400_000;
 const kstOffset = 9 * 3_600_000;
@@ -21,6 +22,7 @@ export function dateKey(date) {
     return date.toISOString().slice(0, 10);
 }
 
+// 화면에 표시하는 주의 시작일을 API 조회에 필요한 기간 형식으로 바꾼다.
 export function weekQuery(start) {
     return new URLSearchParams({
         start: dateKey(start) + "T00:00:00+09:00",

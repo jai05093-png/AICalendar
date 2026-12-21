@@ -1,3 +1,4 @@
+// 파일 역할 — 브라우저 HTML에 React 화면을 붙이는 시작점이다. 실제 로그인 상태와 화면 전환은 AuthApp부터 읽는다.
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { AuthApp } from "./AuthApp.jsx";

@@ -1,7 +1,8 @@
 // 파일 역할 — 모임 화면의 글·댓글·참석 관련 버튼과 입력 동작을 처리한다. 웹 화면이 서버로 요청을 보내는 부분을 확인할 수 있다.
 // 게시판 목록과 상세 창, 작성·수정 폼, 상세 아래 댓글을 API에 연결한다.
 const api = "/api/board/posts";
-const visibilityFilter = document.querySelector("#meeting-visibility");
+const meetingFilters = [...document.querySelectorAll("[data-meeting-filter]")];
+let meetingFilter = "PUBLIC";
 const list = document.querySelector("#posts");
 const previous = document.querySelector("#board-prev");
 const next = document.querySelector("#board-next");
@@ -26,6 +27,7 @@ const cancelComment = document.querySelector("#cancel-comment");
 const attendanceButtons = [...document.querySelectorAll("[data-attendance]")];
 const attendanceSummary = document.querySelector("#attendance-summary");
 const attendanceStatus = document.querySelector("#attendance-status");
+const attendanceClosed = document.querySelector("#attendance-closed");
 const commentStatus = document.querySelector("#comment-status");
 const timeFormatter = new Intl.DateTimeFormat("ko-KR", {
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul"
@@ -53,6 +55,9 @@ async function request(url, { method = "GET", data } = {}) {
     }
     if (!response.ok) {
         if (response.status === 403 && url.endsWith("/attendance")) throw new Error("참석 응답 권한을 확인해 주세요.");
+        if (response.status === 409 && url.endsWith("/attendance")) {
+            throw new Error("모집이 종료되어 참석 응답을 변경할 수 없어요.");
+        }
         const commentRequest = url.includes("/comments");
         throw new Error(({
             400: "입력 내용을 확인해 주세요.",
@@ -119,7 +124,7 @@ function renderList(posts) {
         }
         const count = document.createElement("span");
         count.className = "meeting-count";
-        count.textContent = "참석 " + (post.attending_count ?? 0) + "명";
+        count.textContent = (meetingFilter === "CLOSED" ? "모집 종료 · " : "") + "참석 " + (post.attending_count ?? 0) + "명";
         const entry = document.createElement("div");
         entry.className = "meeting-entry";
         entry.append(title, details);
@@ -130,21 +135,25 @@ function renderList(posts) {
     if (posts.length === 0) {
         const empty = document.createElement("li");
         empty.className = "meeting-row meeting-row-details";
-        empty.textContent = "아직 모임이 없어요.";
+        empty.textContent = meetingFilter === "CLOSED" ? "종료된 모임이 없어요." : "모집 중인 모임이 없어요.";
         list.append(empty);
     }
     boardPage.textContent = (page + 1) + " 페이지";
 }
 
-async function loadPage(target) {
+// 공개 범위는 기존 API에 전달하고, 모집 종료는 종료 여부를 별도로 보낸다.
+async function loadPage(target, filter = meetingFilter) {
     const params = new URLSearchParams({page: target});
-    if (visibilityFilter.value) params.set("visibility", visibilityFilter.value);
+    if (filter === "CLOSED") params.set("closed", "true");
+    else params.set("visibility", filter);
     const result = await request(api + "?" + params);
     if (target > 0 && result.posts.length === 0) {
-        await loadPage(target - 1);
+        await loadPage(target - 1, filter);
         return;
     }
     page = target;
+    meetingFilter = filter;
+    for (const button of meetingFilters) button.setAttribute("aria-pressed", String(button.dataset.meetingFilter === filter));
     hasNext = result.has_next;
     renderList(result.posts);
 }
@@ -153,7 +162,8 @@ async function showDetail(post) {
     currentPost = post;
     titleAndMode(post.title, false);
     document.querySelector("#post-meta").textContent =
-        post.display_name + " · " + timeFormatter.format(new Date(post.created_at)) + " · " + visibilityLabel(post.visibility);
+        post.display_name + " · " + timeFormatter.format(new Date(post.created_at)) + " · " + visibilityLabel(post.visibility)
+        + (isMeetingClosed(post) ? " · 모집 종료" : "");
     document.querySelector("#meeting-details").textContent = meetingDetails(post);
     document.querySelector("#post-body").textContent = post.body;
     edit.hidden = !post.can_edit;
@@ -163,6 +173,7 @@ async function showDetail(post) {
     commentStatus.textContent = "";
     attendanceStatus.textContent = "";
     attendanceSummary.textContent = "";
+    syncAttendanceControls();
     for (const button of attendanceButtons) button.setAttribute("aria-pressed", "false");
     try {
         renderAttendance(await request(attendanceUrl()));
@@ -175,6 +186,22 @@ async function showDetail(post) {
         commentStatus.textContent = error.message;
     }
 }
+
+// 종료 시각은 현재 화면의 모임 정보로 확인하며, 서버에서도 다시 검사한다.
+function isMeetingClosed(post) {
+    return Boolean(post?.meeting_end && new Date(post.meeting_end).getTime() <= Date.now());
+}
+
+function syncAttendanceControls() {
+    const closed = isMeetingClosed(currentPost);
+    attendanceClosed.hidden = !closed;
+    for (const button of attendanceButtons) button.disabled = busy || closed;
+}
+
+// 상세 창을 열어 둔 채 종료 시간이 지나도 버튼이 잠기도록 확인한다.
+setInterval(() => {
+    if (dialog.open && !detail.hidden) syncAttendanceControls();
+}, 1000);
 
 function attendanceUrl() {
     return api + "/" + currentPost.post_id + "/attendance";
@@ -282,10 +309,11 @@ function titleAndMode(title, editing) {
 }
 
 function syncControls() {
-    visibilityFilter.disabled = busy;
+    for (const button of meetingFilters) button.disabled = busy;
     previous.disabled = busy || page === 0;
     next.disabled = busy || !hasNext;
-    for (const button of [newPost, edit, remove, save, close, ...attendanceButtons]) button.disabled = busy;
+    for (const button of [newPost, edit, remove, save, close]) button.disabled = busy;
+    syncAttendanceControls();
     for (const button of [saveComment, cancelComment, ...commentList.querySelectorAll("button")]) button.disabled = busy;
 }
 
@@ -308,7 +336,9 @@ async function run(status, operation) {
 newPost.onclick = () => showForm();
 edit.onclick = () => showForm(currentPost);
 close.onclick = () => dialog.close();
-visibilityFilter.onchange = () => run(boardStatus, () => loadPage(0));
+for (const button of meetingFilters) {
+    button.onclick = () => run(boardStatus, () => loadPage(0, button.dataset.meetingFilter));
+}
 previous.onclick = () => run(boardStatus, () => loadPage(page - 1));
 next.onclick = () => run(boardStatus, () => loadPage(page + 1));
 dialog.addEventListener("cancel", (event) => { if (busy) event.preventDefault(); });

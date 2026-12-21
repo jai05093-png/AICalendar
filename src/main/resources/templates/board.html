@@ -22,11 +22,11 @@
     <!-- 서버에서 현재 회원이 열람 가능한 글만 받아 표에 표시한다. -->
     <div class="board-heading">
         <h1>모임</h1>
-        <select id="meeting-visibility" aria-label="공개 범위로 모임 보기">
-            <option value="">공개 범위 전체</option>
-            <option value="PUBLIC">전체 공개</option>
-            <option value="FRIENDS">친구 공개</option>
-        </select>
+        <div id="meeting-visibility" class="meeting-filters" role="group" aria-label="모임 목록 선택">
+            <button type="button" data-meeting-filter="PUBLIC" aria-pressed="true">전체 공개</button>
+            <button type="button" data-meeting-filter="FRIENDS" aria-pressed="false">친구 공개</button>
+            <button type="button" data-meeting-filter="CLOSED" aria-pressed="false">모집 종료</button>
+        </div>
     </div>
     <p id="board-status" role="status"></p>
     <ul id="posts" class="board-list" aria-label="모임 목록"></ul>
@@ -54,6 +54,7 @@
                 <button type="button" data-attendance="ATTENDING" aria-pressed="false">참석</button>
                 <button type="button" data-attendance="DECLINED" aria-pressed="false">불참</button>
             </div>
+            <p id="attendance-closed" hidden>모집이 종료되었습니다.</p>
             <p id="attendance-status" role="status"></p>
         </section>
         <section class="comments" aria-labelledby="comments-heading">

@@ -1,8 +1,10 @@
+// 파일 역할 — React 웹의 로그인 화면과 로그인 상태를 관리한다. 화면을 열었을 때 세션을 확인하고, 로그인하면 달력 화면으로 이어진다.
 // React에서 로그인·회원가입 폼과 인증 상태에 따른 화면 전환을 담당한다.
 import React, { useCallback, useEffect, useState } from "react";
 import { CalendarApp } from "./CalendarApp.jsx";
 import { validateAccountInput } from "../../src/main/resources/static/account-validation.js";
 
+// 페이지를 새로 열었을 때 서버에 로그인 세션이 남아 있는지 확인한다.
 async function readSession(signal) {
     // 새로고침하면 React 상태는 사라지므로 브라우저 쿠키를 받은 서버에 세션 유효 여부를 묻는다.
     const response = await fetch("/api/session", { signal, cache: "no-store" });
@@ -11,6 +13,7 @@ async function readSession(signal) {
     return response.json();
 }
 
+// 입력과 제출을 담당하는 화면이다. 로그인 성공 이후의 화면 전환은 상위 AuthApp이 맡는다.
 function AccountForm({ onLogin, notice }) {
     const [signup, setSignup] = useState(false);
     const [email, setEmail] = useState("");

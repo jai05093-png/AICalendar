@@ -1,3 +1,4 @@
+// 파일 역할 — 모바일 화면이 Spring Boot에 요청을 보내는 부분이다. 서버 주소와 HTTP 오류 처리를 화면 코드에서 재사용할 수 있게 모아 둔다.
 // 모바일 시안은 기존 Spring Boot API와 세션을 사용해 로그인·조회·로그아웃을 처리한다.
 import { addDays, asKoreanMidnight } from "./calendarDates.js";
 

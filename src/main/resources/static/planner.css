@@ -459,7 +459,9 @@ dialog h2 { margin: 0; }
 .paper-meetings .planner-header .brand { font-size: clamp(1.1rem,2.4vw,1.65rem); }
 .paper-meetings .planner { padding-inline: clamp(14px,4vw,50px); }
 .paper-meetings .board-heading h1 { color: inherit; font-size: 1.5rem; }
-.paper-meetings .board-heading select { font-size: .87rem; padding: 4px 9px; }
+.meeting-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.meeting-filters button { font-size: .87rem; padding: 6px 12px; }
+.meeting-filters button[aria-pressed="true"] { background: var(--clover-soft); color: var(--accent-deep); font-weight: 700; }
 .paper-meetings .meeting-date { align-self: center; }
 .paper-meetings .meeting-row { grid-template-columns: 93px minmax(0, 1fr); gap: 46px; }
 .paper-meetings .board-list:has(.meeting-entry)::before { left: 115px; inset-block: 0 15px; }

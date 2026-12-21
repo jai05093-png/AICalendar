@@ -1,3 +1,4 @@
+// 파일 역할 — Spring Boot 빌드에 필요한 라이브러리와 작업을 정의한다. source 코드가 실행 가능한 프로젝트로 만들어지는 설정이다.
 // Spring Boot와 Gradle이 Java 웹 애플리케이션을 빌드하고 WAR를 만들 수 있게 설정한다.
 plugins {
     id 'java'

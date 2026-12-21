@@ -1,3 +1,4 @@
+// 파일 역할 — React 달력에서 조회할 주와 API 응답을 관리한다. 화면을 그리는 부분은 WeekCalendar와 기능별 위젯으로 이어진다.
 // 인증된 React 주간 달력의 날짜, 조회 결과, 오류·재시도 상태를 관리한다.
 import React, { useEffect, useRef, useState } from "react";
 import { mountReminderInbox } from "../../src/main/resources/static/reminder-inbox.js";
@@ -9,6 +10,7 @@ import { addDays, dateKey, monday, todayInKorea, weekQuery } from "./weekDates.j
 const periodDate = new Intl.DateTimeFormat("ko-KR", {month: "long", day: "numeric", timeZone: "UTC"});
 const springPages = import.meta.env.DEV ? "http://localhost:8080" : "";
 
+// 조회 요청과 오류 확인을 한 곳에 둔다. signal은 주를 이동할 때 이전 조회를 취소하는 데 쓰인다.
 async function calendarRequest(path, signal) {
     const response = await fetch("/api/calendar/events" + path, { signal });
     if (response.status === 401) {

@@ -1,3 +1,4 @@
+// 파일 역할 — 한 주의 날짜와 전달받은 일정 목록을 시간표로 그린다. 어떤 날짜와 시간을 표시할지는 weekDates.js의 계산도 함께 본다.
 // API를 직접 호출하지 않는 표시 컴포넌트다. 받은 일정 배열을 시간표 칸에 배치한다.
 import React from "react";
 import { addDays, dateKey, eventsForDay, minuteLabel } from "./weekDates.js";
@@ -6,6 +7,7 @@ const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 const periodDate = new Intl.DateTimeFormat("ko-KR", {month: "long", day: "numeric", timeZone: "UTC"});
 const hours = Array.from({ length: 24 }, (_, index) => index);
 
+// 24시간을 그리는 표에서 사용자가 처음 보기 편한 오전 위치로 스크롤한다.
 function useMorningScroll(node) {
     if (node) node.scrollTop = 9 * node.querySelector(".hour-label").offsetHeight;
 }

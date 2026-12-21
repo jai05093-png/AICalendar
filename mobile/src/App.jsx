@@ -1,3 +1,4 @@
+// 파일 역할 — Expo 모바일 앱의 로그인과 달력 화면을 연결한다. 서버 요청은 calendarApi.js에서 이어진다.
 // Expo 시안의 로그인과 주간 날짜 선택·일별 일정 조회 화면이다.
 import React, { useEffect, useState } from "react";
 import {
