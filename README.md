@@ -4,6 +4,14 @@
 
 달력은 Spring Boot API를 호출합니다. Spring Boot는 로그인한 사용자의 데이터를 Oracle에서 조회하고, 챗봇 답변에 필요한 데이터를 Python으로 보냅니다. Python은 일정 목록과 수면 요약을 구성합니다. Ollama를 실행하면 수면 답변에 안내 문구를 덧붙일지 선택하는 데 사용합니다.
 
+## 포트폴리오 발표 자료
+
+[AI 캘린더 프로젝트 발표 자료 (PDF)](docs/ai-calendar-portfolio.pdf)
+
+개발 목적, 시스템 설계, 패키지 구조, 실제 코드와 핵심 기능의 구현 원리, 검증 결과를 담은 23장 발표 자료입니다.
+
+관련 Python 프로젝트는 [AICalendar2](https://github.com/jai05093-png/AICalendar2)에서 확인할 수 있습니다.
+
 ## 시스템 설계 (DFD · ERD)
 
 DFD(Data Flow Diagram, 데이터 흐름도)는 사용자가 입력한 데이터가 어떤 처리 과정을 거쳐 화면과 DB로 이동하는지 보여 줍니다. ERD(Entity Relationship Diagram, 개체 관계도)는 Oracle에 저장하는 테이블과 테이블을 연결하는 기본 키(PK), 외래 키(FK)를 보여 줍니다.
